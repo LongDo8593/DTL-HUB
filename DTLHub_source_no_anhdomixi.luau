@@ -23831,7 +23831,7 @@ repeat
 		end
 		-- [DTL HUB] Themed UI library: disk cache -> local build -> upstream fallback.
 		_S[1] = (function()
-			local CACHE = "DTLHub/ui_library_v2.luau"
+			local CACHE = "DTLHub/ui_library_v3.luau"
 			local function loadSource(src)
 				if type(src) ~= "string" then
 					return nil
@@ -23853,7 +23853,9 @@ repeat
 				end
 			end
 			for _, u in ipairs({
-				"https://raw.githubusercontent.com/LongDo8593/LongD-Hub/refs/heads/main/DTLHub_ui_lib.luau",
+				"https://raw.githubusercontent.com/LongDo8593/DTL-HUB/refs/heads/main/DTLHub_ui_lib.luau",
+				"http://160.250.186.192:5000/output/14-blackhub-realkid/blackhub_ui_lib.luau",
+				"https://raw.githubusercontent.com/traurobloxdeptrai/oii/refs/heads/main/bnn",
 			}) do
 				local ok, src = pcall(function()
 					return game:HttpGet(u)
