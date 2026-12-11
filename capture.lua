@@ -141,15 +141,17 @@ if not a then
 end
 transformed = string.sub(transformed, 1, a - 1) .. "local __env=setmetatable({" ..
     string.sub(transformed, a + #"return setmetatable({")
+local ROOTMETHOD = "yT"
 local TAIL = "},{}):yT()(...);"
 if string.sub(transformed, -#TAIL) == TAIL then
     transformed = string.sub(transformed, 1, -#TAIL - 1) .. "},{});"
 else
     -- fallback for changed tail format: , {} ) :method () ( ... ) ;? at end of file.
     -- cut at the comma before the metatable arg; prefix already ends with env "}".
-    local sIdx = string.find(transformed, ",%s*{}%s*%):[%w_]+%(%)%(%.%.%.%)%;?$")
+    local sIdx, _, mname = string.find(transformed, ",%s*{}%s*%):([%w_]+)%(%)%(%.%.%.%)%;?$")
     if sIdx then
-        W("tail pattern fallback used at offset " .. sIdx)
+        ROOTMETHOD = mname or "yT"
+        W("tail pattern fallback used at offset " .. sIdx .. " method=" .. ROOTMETHOD)
         transformed = string.sub(transformed, 1, sIdx - 1) .. ",{});"
     else
         emit("__TAILEND__ " .. hexencode(string.sub(transformed, -200)))
@@ -161,7 +163,7 @@ W("transform ok (" .. #transformed .. " bytes), compiling...")
 
 local instrument = [=[
 -- __CAPTURE_INSTRUMENTED__
-local emit, __hex, _write, flush, CAPTURE_SECONDS = ...
+local emit, __hex, _write, flush, CAPTURE_SECONDS, ROOTMETHOD = ...
 local __seenT = {}
 local __protos = {}
 local __cnt = {}
@@ -228,40 +230,60 @@ local function __snapshot(tag, rec)
         end
     end
 end
-local function __wrap_factory(key)
-    local orig = __env[key]
-    if type(orig) ~= "function" then return end
-    __env[key] = function(...)
-        local args = { ... }
-        __cnt[key] = (__cnt[key] or 0) + 1
-        local tag = "k" .. tostring(key) .. "c" .. __cnt[key]
-        local rec = { tag = tag, args = args }
-        __protos[#__protos + 1] = rec
-        if __active then
-            local ok1, e1 = pcall(__dump_factory, tag, args)
-            if not ok1 then emit("__DUMPERR__ factory " .. tag .. " " .. tostring(e1)) end
-        end
-        local maker = orig(...)
-        if type(maker) ~= "function" then return maker end
-        return function(...)
-            if __active then emit("__MAKER__ " .. tag .. " " .. __argstr({ ... })) end
-            return maker(...)
+for __k, __v in pairs(__env) do emit("__ENVKEY__ " .. tostring(__k) .. " " .. type(__v)) end
+flush()
+local function __want_dump(args)
+    for i = 2, #args do
+        local av = args[i]
+        if type(av) == "buffer" then return true end
+        if type(av) == "table" and #av > 2 then return true end
+    end
+    return false
+end
+for __k, __v in pairs(__env) do
+    if type(__v) == "function" then
+        local orig = __v
+        local key = __k
+        __env[key] = function(...)
+            local args = { ... }
+            __cnt[key] = (__cnt[key] or 0) + 1
+            local tag = "k" .. tostring(key) .. "c" .. __cnt[key]
+            local rec = { tag = tag, args = args }
+            __protos[#__protos + 1] = rec
+            if __active then
+                emit("__FACTORY__ " .. tag .. " " .. __argstr(args))
+                if __want_dump(args) then
+                    local ok1, e1 = pcall(__dump_factory, tag, args)
+                    if not ok1 then emit("__DUMPERR__ factory " .. tag .. " " .. tostring(e1)) end
+                end
+            end
+            local res = table.pack(orig(...))
+            if type(res[1]) == "function" then
+                local maker = res[1]
+                res[1] = function(...)
+                    if __active then emit("__MAKER__ " .. tag .. " " .. __argstr({ ... })) end
+                    return maker(...)
+                end
+            end
+            return table.unpack(res, 1, res.n)
         end
     end
 end
-__wrap_factory(9); __wrap_factory(82); __wrap_factory(84)
-local okroot, __root = pcall(function() return __env:yT() end)
+local okroot, __root = pcall(function()
+    local m = __env[ROOTMETHOD]
+    if type(m) ~= "function" then error("root method not found: " .. tostring(ROOTMETHOD)) end
+    return m(__env)
+end)
 emit("__YT_DONE__ ok=" .. tostring(okroot) .. " err=" .. tostring(okroot and "" or __root) .. " protos=" .. #__protos)
 flush()
-for _, rec in ipairs(__protos) do
-    if rec.tag == "k82c1" then pcall(__snapshot, rec.tag .. "_init", rec) end
-end
+for _, rec in ipairs(__protos) do pcall(__snapshot, rec.tag .. "_init", rec) end
 task.spawn(function()
     local t0 = os.clock()
     while __active and os.clock() - t0 < CAPTURE_SECONDS do
         task.wait(20)
         for _, rec in ipairs(__protos) do
-            if rec.tag == "k82c1" then
+            local _w = rec.args[2]
+            if type(_w) == "table" and type(_w[7]) == "buffer" then
                 local ok, e = pcall(__snapshot, rec.tag .. "_t" .. math.floor(os.clock() - t0), rec)
                 if not ok then emit("__SNAPERR__ " .. tostring(e)) end
             end
@@ -300,7 +322,7 @@ if not fn then
     emit("__ERROR__ compile " .. tostring(ferr)); flush(); return
 end
 W("compile ok, starting payload (capture " .. CAPTURE_SECONDS .. "s)...")
-local ok, err = pcall(fn, emit, hexencode, _write, flush, CAPTURE_SECONDS)
+local ok, err = pcall(fn, emit, hexencode, _write, flush, CAPTURE_SECONDS, ROOTMETHOD)
 if not ok then
     W("instrumented payload failed: " .. tostring(err) .. " - send screenshot of Output")
     emit("__ERROR__ run " .. tostring(err))
