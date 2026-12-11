@@ -1,42 +1,54 @@
--- kaitun capture tool (for Roblox executors: Delta / Fluxus / Codex ...)
--- Run this INSTEAD of the kaitun loader. It fetches the same payload the loader
--- fetches, instruments it in-memory, runs it normally (auth + farming keep working),
--- and dumps decrypted VM state to files (preferring the device Download folder,
--- falling back to the executor workspace - see the [capture] START warning):
---   kaitun_capture_log.txt        factory/maker dumps, proto arrays (creation + final), buffer hex, alias kv snapshots
---   kaitun_capture_chunkN.lua     every large chunk the script loadstring()s (anhdomixi, auth UI, ...)
---   kaitun_capture_done.txt       marker written when capture finishes (~75s)
--- Nothing is sent anywhere by this script. Network use = fetching the same
--- payload URL the normal loader fetches.
+-- kaitun capture tool v2 (Roblox executors: Delta X / Fluxus / Codex ...)
+-- Run this INSTEAD of the kaitun loader. It fetches the same payload, instruments
+-- it in memory, runs it normally (auth works with a real key), and dumps the
+-- decrypted VM state to files in the executor workspace (and Download/ when the
+-- executor allows writing there):
+--   kaitun_capture_log.txt       factory/maker dumps, proto arrays, buffer hex
+--   kaitun_capture_chunkN.lua    large chunks the script loadstring()s (anhdomixi...)
+--   kaitun_capture_done.txt      marker written when capture finishes (240s)
+-- Optional: create capture_key.txt with your real key first
+--   writefile("capture_key.txt", "YOUR-KEY")
+-- so the auth check passes on its own. Nothing is sent anywhere by this script.
 local SRC_URL = "https://cdnrealkidhub.pages.dev/kaitun.lua"
-local CAPTURE_SECONDS = 75
+local CAPTURE_SECONDS = 240
 local LOG = "kaitun_capture_log.txt"
 
-local _raw_write = writefile
-local _raw_append = appendfile
--- pick output folder: try Download on the device first, fall back to executor workspace
+local function W(msg)
+    warn("[capture] " .. tostring(msg))
+    print("[capture] " .. tostring(msg))
+end
+
+W("START capture v2")
+
+-- output folder: probe Download/ once, fall back to executor workspace
 local OUTDIR = ""
-do
-    local candidates = { "/storage/emulated/0/Download/", "Download/" }
-    for _, dir in ipairs(candidates) do
-        if _raw_write then
-            local ok = pcall(_raw_write, dir .. "kaitun_capture_probe.txt", "ok")
-            if ok then OUTDIR = dir; break end
-        end
+if writefile then
+    for _, dir in ipairs({ "/storage/emulated/0/Download/", "Download/" }) do
+        local ok = pcall(writefile, dir .. "kaitun_capture_probe.txt", "ok")
+        if ok then OUTDIR = dir; break end
     end
 end
-local _write = _raw_write and function(path, data) return _raw_write(OUTDIR .. path, data) end or nil
-local _append = _raw_append and function(path, data) return _raw_append(OUTDIR .. path, data) end
-    or function(path, data)
-        if not _write then error("writefile not available in this executor") end
-        return _write(path, (readfile and readfile(OUTDIR .. path) or "") .. data)
-    end
+W("outdir=" .. (OUTDIR == "" and "(executor workspace)" or OUTDIR) ..
+    " writefile=" .. tostring(writefile ~= nil))
+
+local function _write(path, data)
+    if not writefile then error("writefile not available in this executor") end
+    return writefile(OUTDIR .. path, data)
+end
+local function _append(path, data)
+    if appendfile then return appendfile(OUTDIR .. path, data) end
+    local old = ""
+    if readfile then local ok, s = pcall(readfile, OUTDIR .. path); if ok and type(s) == "string" then old = s end end
+    return _write(path, old .. data)
+end
+
 local _buf = {}
 local function flush()
     if #_buf == 0 then return end
-    local ok, err = pcall(_append, LOG, table.concat(_buf, "\n") .. "\n")
+    local data = table.concat(_buf, "\n") .. "\n"
     _buf = {}
-    if not ok then warn("[capture] append failed: " .. tostring(err)) end
+    local ok, err = pcall(_append, LOG, data)
+    if not ok then W("append failed: " .. tostring(err)) end
 end
 local function emit(line)
     _buf[#_buf + 1] = line
@@ -48,30 +60,23 @@ local function hexencode(s)
     return table.concat(t)
 end
 
-pcall(function() _write(LOG, "-- kaitun capture log outdir=" .. OUTDIR .. "\n") end)
-emit("__CAPTURE_START__ osclock=" .. tostring(os.clock()) .. " outdir=" .. OUTDIR)
+pcall(_write, LOG, "-- kaitun capture log v2 outdir=" .. OUTDIR .. "\n")
+emit("__CAPTURE_START__ outdir=" .. OUTDIR)
 flush()
-warn("[capture] START outdir=" .. (OUTDIR == "" and "(executor workspace)" or OUTDIR))
-do
-    local genv = (getgenv and getgenv()) or _G
-    genv.__CAPTURE_EMIT = emit
-    genv.__CAPTURE_HEX = hexencode
-    genv.__CAPTURE_WRITE = _write
-    genv.__CAPTURE_FLUSH = flush
-    genv.__CAPTURE_SECONDS = CAPTURE_SECONDS
-end
 
--- hook loadstring: save large chunks the script loads (anhdomixi / auth UI)
+-- hook loadstring to save large chunks (anhdomixi / auth UI). Non-fatal if the
+-- executor protects the global: capture still works without the hook.
 local _orig_loadstring = loadstring
 local _chunkn = 0
 local _savedanhdomixi = false
 if _orig_loadstring then
-    loadstring = function(src, chunkname, ...)
+    local wrapper = function(src, chunkname, ...)
         if type(src) == "string" and #src > 1000 and not string.find(src, "__CAPTURE", 1, true) then
             _chunkn += 1
             local fn = "kaitun_capture_chunk" .. _chunkn .. ".lua"
             local ok = pcall(_write, fn, src)
             emit("__CHUNK__ n=" .. _chunkn .. " file=" .. fn .. " len=" .. #src .. " saved=" .. tostring(ok))
+            flush()
             if string.find(src, "setmetatable", 1, true) and not _savedanhdomixi then
                 _savedanhdomixi = true
                 pcall(_write, "kaitun_capture_anhdomixi.lua", src)
@@ -79,41 +84,96 @@ if _orig_loadstring then
         end
         return _orig_loadstring(src, chunkname, ...)
     end
+    local okassign = pcall(function() loadstring = wrapper end)
+    if okassign and loadstring == wrapper then
+        W("loadstring hook installed")
+    else
+        W("loadstring hook NOT installed (protected global) - continuing without chunk saving")
+    end
 end
 
-local source = game:HttpGet(SRC_URL)
-emit("__FETCHED__ len=" .. #source)
-flush()
-warn("[capture] fetched " .. #source .. " bytes, instrumenting...")
+-- optional real-key preset: capture_key.txt -> RealKidSaveKey.txt
+do
+    local okk, kk = pcall(function()
+        if isfile and isfile("capture_key.txt") then return readfile("capture_key.txt") end
+        return nil
+    end)
+    if okk and type(kk) == "string" and #kk > 0 then
+        kk = string.gsub(kk, "%s+$", "")
+        pcall(writefile, "RealKidSaveKey.txt", kk)
+        W("preset RealKidSaveKey.txt from capture_key.txt (" .. #kk .. " bytes)")
+    else
+        W("no capture_key.txt - enter the key in the script UI within " .. CAPTURE_SECONDS .. "s")
+    end
+end
+
+-- fetch payload: HttpGet first, syn.request/request as fallback
+local source
+do
+    local ok, s = pcall(function() return game:HttpGet(SRC_URL) end)
+    if ok and type(s) == "string" and #s > 10000 then
+        source = s
+        W("fetched via HttpGet: " .. #s .. " bytes")
+    else
+        W("HttpGet failed (" .. tostring(s) .. "), trying request()...")
+        local reqfn = (syn and syn.request) or request or http_request
+        if reqfn then
+            local ok2, r = pcall(reqfn, { Url = SRC_URL, Method = "GET" })
+            if ok2 and type(r) == "table" and type(r.Body) == "string" then
+                source = r.Body
+                W("fetched via request(): " .. #source .. " bytes")
+            end
+        end
+    end
+end
+if not source then
+    W("ERROR could not fetch payload - check internet / executor HTTP, then retry")
+    emit("__ERROR__ fetch failed"); flush(); return
+end
+emit("__FETCHED__ len=" .. #source); flush()
+
+-- transform: return setmetatable({...},{}):yT()(...);  ->  local __env=setmetatable({...},{}); <instrument>
 local transformed = string.gsub(source, "%s+$", "")
 local a = string.find(transformed, "return setmetatable({", 1, true)
 if not a then
-    warn("[capture] ERROR start marker not found - payload format changed, send screenshot of this warning")
+    W("ERROR start marker not found (payload format changed) - send screenshot of Output")
     emit("__ERROR__ start marker not found"); flush(); return
 end
-transformed = string.sub(transformed, 1, a - 1) .. "local __env=setmetatable({" .. string.sub(transformed, a + #("return setmetatable({") + 1)
-local tail = "},{}):yT()(...);"
-if string.sub(transformed, -#tail) ~= tail then
-    warn("[capture] ERROR tail marker not found - payload format changed, send screenshot of this warning")
-    emit("__ERROR__ tail marker not found"); flush(); return
+transformed = string.sub(transformed, 1, a - 1) .. "local __env=setmetatable({" ..
+    string.sub(transformed, a + #"return setmetatable({")
+local TAIL = "},{}):yT()(...);"
+if string.sub(transformed, -#TAIL) == TAIL then
+    transformed = string.sub(transformed, 1, -#TAIL - 1) .. "},{});"
+else
+    -- fallback: cut at the last "}:yT()" and close the env literal ourselves
+    local last = nil
+    local pos = 1
+    while true do
+        local f = string.find(transformed, "}:yT()", pos, true)
+        if not f then break end
+        last = f; pos = f + 1
+    end
+    if not last then
+        W("ERROR tail marker not found (payload format changed) - send screenshot of Output")
+        emit("__ERROR__ tail marker not found"); flush(); return
+    end
+    W("tail fallback used at offset " .. last)
+    transformed = string.sub(transformed, 1, last) .. ",{});"
 end
-transformed = string.sub(transformed, 1, -#tail - 1) .. "},{});"
+W("transform ok (" .. #transformed .. " bytes), compiling...")
 
 local instrument = [=[
 -- __CAPTURE_INSTRUMENTED__
-local emit = __CAPTURE_EMIT
-local __hex = __CAPTURE_HEX
-local _write = __CAPTURE_WRITE
-local flush = __CAPTURE_FLUSH
-local CAPTURE_SECONDS = __CAPTURE_SECONDS
+local emit, __hex, _write, flush, CAPTURE_SECONDS = ...
 local __seenT = {}
 local __protos = {}
 local __cnt = {}
 local __active = true
-local __dump_alias_done = false
 local function __argstr(args)
     local parts = {}
-    for i = 1, 8 do
+    local n = #args
+    if n > 8 then n = 8 end
+    for i = 1, n do
         local v = rawget(args, i)
         if type(v) == "table" then parts[#parts + 1] = i .. ":t#(" .. #v .. ")"
         elseif type(v) == "buffer" then parts[#parts + 1] = i .. ":buf(" .. buffer.len(v) .. ")"
@@ -148,7 +208,6 @@ local function __dump_factory(tag, args)
     end
 end
 local function __snapshot(tag, rec)
-    -- dump alias kv tables (decrypted constants materialized in d/i/n) + buffer
     local names = { "l", "n", "d", "i" }
     local idxs = { 9, 11, 13, 14 }
     for j, idx in ipairs(idxs) do
@@ -194,16 +253,16 @@ local function __wrap_factory(key)
     end
 end
 __wrap_factory(9); __wrap_factory(82); __wrap_factory(84)
-local __root = __env:yT()
-emit("__YT_DONE__ protos=" .. #__protos)
--- initial env dump
+local okroot, __root = pcall(function() return __env:yT() end)
+emit("__YT_DONE__ ok=" .. tostring(okroot) .. " err=" .. tostring(okroot and "" or __root) .. " protos=" .. #__protos)
+flush()
 for _, rec in ipairs(__protos) do
-    if rec.tag == "k82c1" then __snapshot(rec.tag .. "_init", rec) end
+    if rec.tag == "k82c1" then pcall(__snapshot, rec.tag .. "_init", rec) end
 end
 task.spawn(function()
     local t0 = os.clock()
     while __active and os.clock() - t0 < CAPTURE_SECONDS do
-        task.wait(15)
+        task.wait(20)
         for _, rec in ipairs(__protos) do
             if rec.tag == "k82c1" then
                 local ok, e = pcall(__snapshot, rec.tag .. "_t" .. math.floor(os.clock() - t0), rec)
@@ -212,7 +271,6 @@ task.spawn(function()
         end
         flush()
     end
-    -- final dump: all proto arrays (mutated state) + snapshots
     __seenT = {}
     for _, rec in ipairs(__protos) do
         local ok, e = pcall(function()
@@ -232,6 +290,7 @@ task.spawn(function()
     warn("[capture] DONE - send kaitun_capture_log.txt + chunk files back")
 end)
 task.spawn(function()
+    if not okroot then emit("__ROOT_RUN__ skipped (yT failed)"); flush(); return end
     local ok, err = pcall(function() return __root() end)
     emit("__ROOT_RUN__ ok=" .. tostring(ok) .. " err=" .. tostring(err))
     flush()
@@ -239,8 +298,15 @@ end)
 ]=]
 
 local fn, ferr = loadstring(transformed .. "\n" .. instrument)
-assert(fn, "capture: compile failed: " .. tostring(ferr))
-local ok, err = pcall(fn)
-if not ok then warn("[capture] instrumented payload failed: " .. tostring(err)) end
+if not fn then
+    W("ERROR compile failed: " .. tostring(ferr) .. " - send screenshot of Output")
+    emit("__ERROR__ compile " .. tostring(ferr)); flush(); return
+end
+W("compile ok, starting payload (capture " .. CAPTURE_SECONDS .. "s)...")
+local ok, err = pcall(fn, emit, hexencode, _write, flush, CAPTURE_SECONDS)
+if not ok then
+    W("instrumented payload failed: " .. tostring(err) .. " - send screenshot of Output")
+    emit("__ERROR__ run " .. tostring(err))
+end
 flush()
-warn("[capture] running - capturing for " .. CAPTURE_SECONDS .. "s, files in executor workspace")
+W("running - keep Delta X open in Blox Fruits until [capture] DONE")
