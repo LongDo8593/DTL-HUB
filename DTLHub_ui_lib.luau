@@ -13,37 +13,37 @@ getgenv().Config = true
 
 local DisableAnimation = game.Players.LocalPlayer.PlayerGui:FindFirstChild('TouchGui')
 local T1UIColor = {
-	["Border Color"] = Color3.fromRGB(139, 92, 246),
+	["Border Color"] = Color3.fromRGB(218, 165, 32),
 	["Click Effect Color"] = Color3.fromRGB(236, 237, 243),
-	["Setting Icon Color"] = Color3.fromRGB(196, 181, 253),
+	["Setting Icon Color"] = Color3.fromRGB(255, 220, 150),
 	["Logo Image"] = "",
 	["Search Icon Color"] = Color3.fromRGB(236, 237, 243),
-	["Search Icon Highlight Color"] = Color3.fromRGB(34, 211, 238),
+	["Search Icon Highlight Color"] = Color3.fromRGB(255, 190, 60),
 	["GUI Text Color"] = Color3.fromRGB(236, 237, 243),
 	["Text Color"] = Color3.fromRGB(236, 237, 243),
 	["Placeholder Text Color"] = Color3.fromRGB(138, 143, 160),
-	["Title Text Color"] = Color3.fromRGB(167, 139, 250),
-	["Background Main Color"] = Color3.fromRGB(7, 7, 12),
-	["Background 1 Color"] = Color3.fromRGB(13, 13, 21),
+	["Title Text Color"] = Color3.fromRGB(255, 205, 80),
+	["Background Main Color"] = Color3.fromRGB(10, 9, 6),
+	["Background 1 Color"] = Color3.fromRGB(17, 14, 9),
 	["Background 1 Transparency"] = 0.05,
-	["Background 2 Color"] = Color3.fromRGB(19, 19, 30),
-	["Background 3 Color"] = Color3.fromRGB(25, 25, 38),
+	["Background 2 Color"] = Color3.fromRGB(25, 20, 12),
+	["Background 3 Color"] = Color3.fromRGB(33, 26, 16),
 	["Background Image"] = "",
-	["Page Selected Color"] = Color3.fromRGB(139, 92, 246),
+	["Page Selected Color"] = Color3.fromRGB(218, 165, 32),
 	["Section Text Color"] = Color3.fromRGB(226, 228, 238),
-	["Section Underline Color"] = Color3.fromRGB(139, 92, 246),
-	["Toggle Border Color"] = Color3.fromRGB(139, 92, 246),
-	["Toggle Checked Color"] = Color3.fromRGB(34, 211, 238),
+	["Section Underline Color"] = Color3.fromRGB(218, 165, 32),
+	["Toggle Border Color"] = Color3.fromRGB(218, 165, 32),
+	["Toggle Checked Color"] = Color3.fromRGB(255, 190, 60),
 	["Toggle Desc Color"] = Color3.fromRGB(150, 155, 172),
-	["Button Color"] = Color3.fromRGB(139, 92, 246),
-	["Label Color"] = Color3.fromRGB(20, 20, 31),
-	["Dropdown Icon Color"] = Color3.fromRGB(196, 181, 253),
-	["Dropdown Selected Color"] = Color3.fromRGB(139, 92, 246),
-	["Dropdown Selected Check Color"] = Color3.fromRGB(34, 211, 238),
-	["Textbox Highlight Color"] = Color3.fromRGB(139, 92, 246),
-	["Box Highlight Color"] = Color3.fromRGB(139, 92, 246),
-	["Slider Line Color"] = Color3.fromRGB(139, 92, 246),
-	["Slider Highlight Color"] = Color3.fromRGB(34, 211, 238),
+	["Button Color"] = Color3.fromRGB(218, 165, 32),
+	["Label Color"] = Color3.fromRGB(26, 21, 13),
+	["Dropdown Icon Color"] = Color3.fromRGB(255, 220, 150),
+	["Dropdown Selected Color"] = Color3.fromRGB(218, 165, 32),
+	["Dropdown Selected Check Color"] = Color3.fromRGB(255, 190, 60),
+	["Textbox Highlight Color"] = Color3.fromRGB(218, 165, 32),
+	["Box Highlight Color"] = Color3.fromRGB(218, 165, 32),
+	["Slider Line Color"] = Color3.fromRGB(218, 165, 32),
+	["Slider Highlight Color"] = Color3.fromRGB(255, 190, 60),
 	["Tween Animation 1 Speed"] = DisableAnimation and 0 or 0.25,
 	["Tween Animation 2 Speed"] = DisableAnimation and 0 or 0.5,
 	["Tween Animation 3 Speed"] = DisableAnimation and 0 or 0.1,
@@ -134,7 +134,7 @@ btnHideFrame.AnchorPoint = Vector2.new(0, 1)
 btnHideFrame.Size = UDim2.new(0, 50, 0, 50)
 btnHideFrame.Position = UDim2.new(0, 0, 1, 0)
 btnHideFrame.Name = "dut dit"
-btnHideFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 16)
+btnHideFrame.BackgroundColor3 = Color3.fromRGB(13, 11, 7)
 btnHideFrame.BackgroundTransparency = getgenv().UIToggled and 0 or .25
 
 local imgHide = Instance.new('ImageLabel', btnHide)
@@ -149,11 +149,11 @@ local UICornerBtnHide = Instance.new("UICorner")
 UICornerBtnHide.Parent = btnHideFrame
 UICornerBtnHide.CornerRadius = UDim.new(0, 14)
 local btnHideStroke = Instance.new("UIStroke", btnHideFrame)
-btnHideStroke.Color = Color3.fromRGB(139, 92, 246)
+btnHideStroke.Color = Color3.fromRGB(218, 165, 32)
 btnHideStroke.Thickness = 1.2
 btnHideStroke.Transparency = 0.25
 local btnHideGrad = Instance.new("UIGradient", btnHideStroke)
-btnHideGrad.Color = ColorSequence.new(Color3.fromRGB(139, 92, 246), Color3.fromRGB(34, 211, 238))
+btnHideGrad.Color = ColorSequence.new(Color3.fromRGB(218, 165, 32), Color3.fromRGB(255, 190, 60))
 btnHideGrad.Rotation = 45
 local btnHideText = Instance.new("TextLabel", btnHideFrame)
 btnHideText.BackgroundTransparency = 1
@@ -477,7 +477,7 @@ function Library:CreateWindow(Setting)
 
 	Main.Name = "Main"
 	Main.Parent = Library_Function.Gui
-	Main.BackgroundColor3 = Color3.fromRGB(10, 10, 16)
+	Main.BackgroundColor3 = Color3.fromRGB(13, 11, 7)
 	Main.BackgroundTransparency = 1.000
 	Main.Position = UDim2.new(0.5, 0, 0.5, 0)
 	Main.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -553,14 +553,14 @@ function Library:CreateWindow(Setting)
 	MainContainer = Instance.new("ImageLabel")
 	MainContainer.Name = "MainContainer"
 	MainContainer.Parent = Main
-	MainContainer.BackgroundColor3 = Color3.fromRGB(7, 7, 12)
+	MainContainer.BackgroundColor3 = Color3.fromRGB(10, 9, 6)
 	MainContainer.Size = UDim2.new(1, 0, 1, 0)
 
 	local uistr = Instance.new("UIStroke", MainContainer)
 	uistr.Thickness = 1.3
-	uistr.Color = Color3.fromRGB(139, 92, 246)
+	uistr.Color = Color3.fromRGB(218, 165, 32)
 	local uistrGrad = Instance.new("UIGradient", uistr)
-	uistrGrad.Color = ColorSequence.new(Color3.fromRGB(139, 92, 246), Color3.fromRGB(34, 211, 238))
+	uistrGrad.Color = ColorSequence.new(Color3.fromRGB(218, 165, 32), Color3.fromRGB(255, 190, 60))
 	uistrGrad.Rotation = 35
 
 	local uigradient = Instance.new("UIGradient", MainContainer)
@@ -603,7 +603,7 @@ function Library:CreateWindow(Setting)
 	
 	local TopStroke = Instance.new("Frame", TopMain)
 	TopStroke.Name = "TopStroke"
-	TopStroke.BackgroundColor3 = Color3.fromRGB(58, 52, 92)
+	TopStroke.BackgroundColor3 = Color3.fromRGB(92, 70, 16)
 	TopStroke.BackgroundTransparency = 0.6
 	TopStroke.BorderSizePixel = 0
 	TopStroke.Position = UDim2.new(0, 0, 1, -1)
@@ -614,9 +614,9 @@ function Library:CreateWindow(Setting)
 	TopAccent.BorderSizePixel = 0
 	TopAccent.Position = UDim2.new(0, 0, 0, 0)
 	TopAccent.Size = UDim2.new(1, 0, 0, 2)
-	TopAccent.BackgroundColor3 = Color3.fromRGB(139, 92, 246)
+	TopAccent.BackgroundColor3 = Color3.fromRGB(218, 165, 32)
 	local TopAccentGrad = Instance.new("UIGradient", TopAccent)
-	TopAccentGrad.Color = ColorSequence.new(Color3.fromRGB(139, 92, 246), Color3.fromRGB(34, 211, 238))
+	TopAccentGrad.Color = ColorSequence.new(Color3.fromRGB(218, 165, 32), Color3.fromRGB(255, 190, 60))
 	
 	Ruafimg.Name = "Ruafimg"
 	Ruafimg.Parent = TopMain
@@ -632,11 +632,11 @@ function Library:CreateWindow(Setting)
 	DTLHubLogo.BorderSizePixel = 0
 	DTLHubLogo.Position = UDim2.new(0, 5, 0, 0)
 	DTLHubLogo.Size = UDim2.new(0, 25, 0, 25)
-	DTLHubLogo.BackgroundColor3 = Color3.fromRGB(139, 92, 246)
+	DTLHubLogo.BackgroundColor3 = Color3.fromRGB(218, 165, 32)
 	local DTLHubLogoCorner = Instance.new("UICorner", DTLHubLogo)
 	DTLHubLogoCorner.CornerRadius = UDim.new(0, 7)
 	local DTLHubLogoGrad = Instance.new("UIGradient", DTLHubLogo)
-	DTLHubLogoGrad.Color = ColorSequence.new(Color3.fromRGB(139, 92, 246), Color3.fromRGB(34, 211, 238))
+	DTLHubLogoGrad.Color = ColorSequence.new(Color3.fromRGB(218, 165, 32), Color3.fromRGB(255, 190, 60))
 	DTLHubLogoGrad.Rotation = 45
 	local DTLHubLogoText = Instance.new("TextLabel", DTLHubLogo)
 	DTLHubLogoText.BackgroundTransparency = 1
@@ -669,17 +669,17 @@ function Library:CreateWindow(Setting)
 	PageControl.Parent = Concacmain
 	PageControl.Position = UDim2.new(0, 5, 0, 0)
 	PageControl.Size = UDim2.new(0, 180, 0, 325)
-	PageControl.BackgroundColor3 = Color3.fromRGB(13, 13, 21)
+	PageControl.BackgroundColor3 = Color3.fromRGB(17, 14, 9)
 	PageControl.BackgroundTransparency = 0.1
 
 	local pageControlStroke = Instance.new("UIStroke", PageControl)
-	pageControlStroke.Color = Color3.fromRGB(58, 52, 92)
+	pageControlStroke.Color = Color3.fromRGB(92, 70, 16)
 	pageControlStroke.Thickness = 1
 
 	local pageControlGradient = Instance.new("UIGradient", PageControl)
 	pageControlGradient.Color = ColorSequence.new{
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(13, 13, 21)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(19, 19, 30))
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(17, 14, 9)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(25, 20, 12))
 	}
 	pageControlGradient.Rotation = 90
 	pageControlGradient.Transparency = NumberSequence.new{
@@ -695,7 +695,7 @@ function Library:CreateWindow(Setting)
 	ControlList.Active = true
 	ControlList.BackgroundColor3 = Color3.fromRGB(236, 237, 243)
 	ControlList.BackgroundTransparency = 1.000
-	ControlList.BorderColor3 = Color3.fromRGB(27, 42, 53)
+	ControlList.BorderColor3 = Color3.fromRGB(44, 38, 27)
 	ControlList.BorderSizePixel = 0
 	ControlList.Position = UDim2.new(0, 0, 0, 30)
 	ControlList.Size = UDim2.new(1, -5, 1, -30)
@@ -729,7 +729,7 @@ function Library:CreateWindow(Setting)
 	PageSearch.Name = "PageSearch"
 	PageSearch.Parent = PageControl
 	PageSearch.AnchorPoint = Vector2.new(1, 0)
-	PageSearch.BackgroundColor3 = Color3.fromRGB(19, 19, 30)
+	PageSearch.BackgroundColor3 = Color3.fromRGB(25, 20, 12)
 	PageSearch.Position = UDim2.new(1, -5, 0, 5)
 	PageSearch.Size = UDim2.new(0, 170, 0, 25)
 	PageSearch.ClipsDescendants = true
@@ -1039,7 +1039,7 @@ function Library:CreateWindow(Setting)
 		PageList.Active = true
 		PageList.BackgroundColor3 = Color3.fromRGB(236, 237, 243)
 		PageList.BackgroundTransparency = 1.000
-		PageList.BorderColor3 = Color3.fromRGB(27, 42, 53)
+		PageList.BorderColor3 = Color3.fromRGB(44, 38, 27)
 		PageList.BorderSizePixel = 0
 		PageList.Position = UDim2.new(0, 5, 0, 30)
 		PageList.Size = UDim2.new(1, -10, 1, -30)
@@ -1206,18 +1206,18 @@ function Library:CreateWindow(Setting)
 			Section.Name = Section_Name .. "_Dot"
 			Section.Parent = PageList
 			Section.Size = UDim2.new(1, -5, 0, 30)
-			Section.BackgroundColor3 = Color3.fromRGB(25, 25, 38)
+			Section.BackgroundColor3 = Color3.fromRGB(33, 26, 16)
 			Section.BackgroundTransparency = 0.25
 			Section.ClipsDescendants = true
 
 			local sectionStroke = Instance.new("UIStroke", Section)
-			sectionStroke.Color = Color3.fromRGB(58, 52, 92)
+			sectionStroke.Color = Color3.fromRGB(92, 70, 16)
 			sectionStroke.Thickness = 1
 
 			local sectionGradient = Instance.new("UIGradient", Section)
 			sectionGradient.Color = ColorSequence.new{
-				ColorSequenceKeypoint.new(0, Color3.fromRGB(19, 19, 30)),
-				ColorSequenceKeypoint.new(1, Color3.fromRGB(25, 25, 38))
+				ColorSequenceKeypoint.new(0, Color3.fromRGB(25, 20, 12)),
+				ColorSequenceKeypoint.new(1, Color3.fromRGB(33, 26, 16))
 			}
 			sectionGradient.Rotation = 90
 			sectionGradient.Transparency = NumberSequence.new{
@@ -1416,7 +1416,7 @@ function Library:CreateWindow(Setting)
 				check.Name = "check"
 				check.Parent = checkbox
 				check.AnchorPoint = Vector2.new(0.5, 0.5)
-				check.BackgroundColor3 = Color3.fromRGB(139, 92, 246)
+				check.BackgroundColor3 = Color3.fromRGB(218, 165, 32)
 				check.Position = UDim2.new(0.5, 0, 0.5, 0)
 				local cac = 5
 				if Desc then
@@ -1596,7 +1596,7 @@ function Library:CreateWindow(Setting)
 				 ClickArea_1.Name = "ClickArea"
 				 ClickArea_1.Parent = RowBG_1
 				 ClickArea_1.AnchorPoint = Vector2.new(1, 0.5)
-				 ClickArea_1.BackgroundColor3 = getgenv().UIColor["Button Color"] or Color3.fromRGB(139, 92, 246)
+				 ClickArea_1.BackgroundColor3 = getgenv().UIColor["Button Color"] or Color3.fromRGB(218, 165, 32)
 				 ClickArea_1.Position = UDim2.new(1, -8,0.5, 0)
 				 ClickArea_1.Size = UDim2.new(0, 94,0, 30)
 				 ClickArea_1.ClipsDescendants = true
@@ -1607,9 +1607,9 @@ function Library:CreateWindow(Setting)
 				 UIGradient_1.Parent = ClickArea_1
 				 UIGradient_1.Color = ColorSequence.new{
 					 ColorSequenceKeypoint.new(0, Color3.fromRGB(77, 196, 255)), 
-					 ColorSequenceKeypoint.new(0.4, Color3.fromRGB(139, 92, 246)), 
+					 ColorSequenceKeypoint.new(0.4, Color3.fromRGB(218, 165, 32)), 
 					 ColorSequenceKeypoint.new(0.6, Color3.fromRGB(0, 140, 220)), 
-					 ColorSequenceKeypoint.new(1, Color3.fromRGB(34, 211, 238))
+					 ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 190, 60))
 				 }
 				 UIGradient_1.Rotation = 90
 				 
@@ -1846,7 +1846,7 @@ function Library:CreateWindow(Setting)
                 ImgDrop.Parent = Topdrop
                 ImgDrop.AnchorPoint = Vector2.new(1, 0.5)
                 ImgDrop.BackgroundTransparency = 1.000
-                ImgDrop.BorderColor3 = Color3.fromRGB(27, 42, 53)
+                ImgDrop.BorderColor3 = Color3.fromRGB(44, 38, 27)
                 ImgDrop.Position = UDim2.new(1, -6, 0.5, 0)
                 ImgDrop.Size = UDim2.new(0, 15, 0, 15)
                 ImgDrop.Image = "rbxassetid://6954383209"
@@ -1990,7 +1990,7 @@ function Library:CreateWindow(Setting)
                     SliderBG.AnchorPoint = Vector2.new(0.5, 0.5)
                     SliderBG.Position = UDim2.new(0.5, 0, 0.5, 0)
                     SliderBG.Size = UDim2.new(1, -5, 1, 0)  
-                    SliderBG.BackgroundColor3 = Color3.fromRGB(13, 13, 21)
+                    SliderBG.BackgroundColor3 = Color3.fromRGB(17, 14, 9)
                     SliderBG.BackgroundTransparency = 0.25
                     
                     SliderBGCorner.CornerRadius = UDim.new(0, 4)
@@ -2328,7 +2328,7 @@ function Library:CreateWindow(Setting)
 				ImgDrop.Parent = Topdrop
 				ImgDrop.AnchorPoint = Vector2.new(1, 0.5)
 				ImgDrop.BackgroundTransparency = 1.000
-				ImgDrop.BorderColor3 = Color3.fromRGB(27, 42, 53)
+				ImgDrop.BorderColor3 = Color3.fromRGB(44, 38, 27)
 				ImgDrop.Position = UDim2.new(1, -6, 0.5, 0)
 				ImgDrop.Size = UDim2.new(0, 15, 0, 15)
 				ImgDrop.Image = "rbxassetid://6954383209"
@@ -2454,7 +2454,7 @@ function Library:CreateWindow(Setting)
 							SampleItem.Parent = ScrollContainer
 							SampleItem.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
 							SampleItem.BackgroundTransparency = 1.000
-							SampleItem.BorderColor3 = Color3.fromRGB(27, 42, 53)
+							SampleItem.BorderColor3 = Color3.fromRGB(44, 38, 27)
 							SampleItem.LayoutOrder = 1
 							SampleItem.Position = UDim2.new(0, 0, 0.208333328, 0)
 							SampleItem.Size = UDim2.new(1, 0, 0, 25)
@@ -2466,7 +2466,7 @@ function Library:CreateWindow(Setting)
 							SampleItemBG.AnchorPoint = Vector2.new(0.5, 0.5)
 							SampleItemBG.BackgroundColor3 = v and UIColor["Dropdown Selected Check Color"] or Color3.fromRGB(255, 255, 255)
 							SampleItemBG.BackgroundTransparency = v and .5 or 1
-							SampleItemBG.BorderColor3 = Color3.fromRGB(27, 42, 53)
+							SampleItemBG.BorderColor3 = Color3.fromRGB(44, 38, 27)
 							SampleItemBG.Position = UDim2.new(0.5, 0, 0.5, 0)
 							SampleItemBG.Size = UDim2.new(1, 0, 1, 0)
 							SampleItemBGCorner.CornerRadius = UDim.new(0, 4)
@@ -2476,7 +2476,7 @@ function Library:CreateWindow(Setting)
 							SampleItemTitle.Parent = SampleItemBG
 							SampleItemTitle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 							SampleItemTitle.BackgroundTransparency = 1.000
-							SampleItemTitle.BorderColor3 = Color3.fromRGB(27, 42, 53)
+							SampleItemTitle.BorderColor3 = Color3.fromRGB(44, 38, 27)
 							SampleItemTitle.Position = UDim2.new(0, 10, 0, 0)
 							SampleItemTitle.Size = UDim2.new(1, -40, 0, 25)
 							SampleItemTitle.Font = Enum.Font.GothamBlack
@@ -2819,7 +2819,7 @@ function Library:CreateWindow(Setting)
 								SampleItem.Parent = ScrollContainer
 								SampleItem.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
 								SampleItem.BackgroundTransparency = 1.000
-								SampleItem.BorderColor3 = Color3.fromRGB(27, 42, 53)
+								SampleItem.BorderColor3 = Color3.fromRGB(44, 38, 27)
 								SampleItem.LayoutOrder = 1
 								SampleItem.Position = UDim2.new(0, 0, 0.208333328, 0)
 								SampleItem.Size = UDim2.new(1, 0, 0, 25)
@@ -2831,7 +2831,7 @@ function Library:CreateWindow(Setting)
 								SampleItemBG.AnchorPoint = Vector2.new(0.5, 0.5)
 								SampleItemBG.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 								SampleItemBG.BackgroundTransparency = 1
-								SampleItemBG.BorderColor3 = Color3.fromRGB(27, 42, 53)
+								SampleItemBG.BorderColor3 = Color3.fromRGB(44, 38, 27)
 								SampleItemBG.Position = UDim2.new(0.5, 0, 0.5, 0)
 								SampleItemBG.Size = UDim2.new(1, 0, 1, 0)
 								SampleItemBGCorner.CornerRadius = UDim.new(0, 4)
@@ -2841,7 +2841,7 @@ function Library:CreateWindow(Setting)
 								SampleItemTitle.Parent = SampleItemBG
 								SampleItemTitle.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 								SampleItemTitle.BackgroundTransparency = 1.000
-								SampleItemTitle.BorderColor3 = Color3.fromRGB(27, 42, 53)
+								SampleItemTitle.BorderColor3 = Color3.fromRGB(44, 38, 27)
 								SampleItemTitle.Position = UDim2.new(0, 10, 0, 0)
 								SampleItemTitle.Size = UDim2.new(1, -40, 0, 25)
 								SampleItemTitle.Font = Enum.Font.GothamBlack

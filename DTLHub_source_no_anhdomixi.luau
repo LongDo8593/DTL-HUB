@@ -1,6 +1,6 @@
 --[[
 ================================================================================
-  DTL HUB  -  Obsidian Edition  (Blox Fruits)
+  DTL HUB  -  Gold Edition  (Blox Fruits)
   New themed UI library (inlined loader + local build), rebranded, tabs
   re-organised, key gate removed, Bring Mobs restored.
   UI library: output/14-dtlhub-dtlhub/dtlhub_ui_lib.luau
@@ -5627,7 +5627,7 @@ repeat
 								_S[81] = bit32.bxor(_S[81], _L[24])
 								_S[82] = _L[6]
 								_S[82] = _S[82](_S[81], _S[6])
-								_S[83] = "dtlhub-hop-v3\0" .. _S[2]:sub(1, 52)
+								_S[83] = "realkid-hop-mac-v3\0" .. _S[2]:sub(1, 52)
 								_S[84] = bit32.bxor(_L[12], 423090291)
 								_S[85], _S[86] = _S[5](_S[82], _S[83], _S[84])
 								_S[85], _S[86] = _S[86], _S[85]
@@ -19881,9 +19881,10 @@ repeat
 					v4 = v4 + 1
 				end)
 			end
-			while true do
+			while v4 < 100 do
 				task.wait()
 			end
+			return v2, v3
 		end
 		Hop = function()
 			local v3, v4, v5
@@ -25300,7 +25301,7 @@ repeat
 		-- ============================================================================
 		-- STAGE 2 — Redz V5 Window & Feature Tabs
 		-- ============================================================================
-		Hub.Window = Hub.RedzLib:MakeWindow({ Title = "DTL HUB", SubTitle = ": OBSIDIAN", ScriptFolder = "DTLHub/save2", DesktopScale = 1.25, MobileScale = 0.85 })
+		Hub.Window = Hub.RedzLib:MakeWindow({ Title = "DTL HUB", SubTitle = ": GOLD EDITION", ScriptFolder = "DTLHub/save2", DesktopScale = 1.25, MobileScale = 0.85 })
 		_S[1] = getgenv()
 		_S[2] = math.clamp
 		_S[3] = tonumber
