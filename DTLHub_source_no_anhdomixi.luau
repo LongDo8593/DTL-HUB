@@ -229,7 +229,7 @@ repeat
 			SoulGuitar = false
 			KenTest = true
 			debug = false
-			Sec = 0.3
+			Sec = 0.1
 			ClickState = 0
 			Num_self = 25
 			plr.CharacterAdded:Connect(function(v1)
@@ -1228,6 +1228,12 @@ repeat
 					if v1 == game.JobId then
 						return false
 					end
+					pcall(function()
+						local _q = (syn and syn.queue_on_teleport) or queue_on_teleport
+						if _q then
+							_q("repeat task.wait() until game:IsLoaded()\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/LongDo8593/DTL-HUB/refs/heads/main/DTLHub_source_no_anhdomixi.luau\"))()")
+						end
+					end)
 					s1 = pcall
 					s2 = function()
 						_L2[13]:InvokeServer("teleport", v1)
@@ -1319,7 +1325,7 @@ repeat
 					else
 						_S[2] = _S[3]
 					end
-					_L2[25] = _S[1]:MakeWindow({ Title = "DTL HUB", SubTitle = "Menu Hop", ScriptFolder = _S[2] })
+					_L2[25] = _S[1]:MakeWindow({ Title = "DTL HUB", SubTitle = "Menu Hop", Icon = "https://raw.githubusercontent.com/LongDo8593/DTL-HUB/main/DTLHub_icon_aura.png", ScriptFolder = _S[2] })
 					_L2[26] = _to_u32(_key_g + 3840788425)
 					_L2[27] = 367379765
 					_S[4] = function(v1, v2, v3, v4)
@@ -3944,6 +3950,12 @@ repeat
 			return v2, v3
 		end
 		Hop = function()
+			pcall(function()
+				local _q = (syn and syn.queue_on_teleport) or queue_on_teleport
+				if _q then
+					_q("repeat task.wait() until game:IsLoaded()\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/LongDo8593/DTL-HUB/refs/heads/main/DTLHub_source_no_anhdomixi.luau\"))()")
+				end
+			end)
 			local v3, v4, v5
 			local s1, s2, s3, s4, s5, s6, s7, s8
 			s1 = FetchPublicServers
@@ -9383,7 +9395,7 @@ repeat
 		-- ============================================================================
 		-- STAGE 2 — Redz V5 Window & Feature Tabs
 		-- ============================================================================
-		Hub.Window = Hub.RedzLib:MakeWindow({ Title = "DTL HUB", SubTitle = ": PREMIUM EDITION", ScriptFolder = "DTLHub/save2", DesktopScale = 1.25, MobileScale = 0.85 })
+		Hub.Window = Hub.RedzLib:MakeWindow({ Title = "DTL HUB", SubTitle = ": PREMIUM EDITION", Icon = "https://raw.githubusercontent.com/LongDo8593/DTL-HUB/main/DTLHub_icon_aura.png", ScriptFolder = "DTLHub/save2", DesktopScale = 1.25, MobileScale = 0.85 })
 		_S[1] = getgenv()
 		_S[2] = math.clamp
 		_S[3] = tonumber
@@ -9550,6 +9562,12 @@ repeat
 			Title = "Teleport [Job ID]",
 			Description = "Di Chuyển Map Id Vừa Chọn",
 			Callback = function()
+				pcall(function()
+					local _q = (syn and syn.queue_on_teleport) or queue_on_teleport
+					if _q then
+						_q("repeat task.wait() until game:IsLoaded()\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/LongDo8593/DTL-HUB/refs/heads/main/DTLHub_source_no_anhdomixi.luau\"))()")
+					end
+				end)
 				replicated.__ServerBrowser:InvokeServer("teleport", _G.JobId)
 			end,
 		})
@@ -9580,6 +9598,12 @@ repeat
 			Name = "Rejoin Server",
 			Description = "Vào lại server hiện tại của bạn",
 			Callback = function()
+				pcall(function()
+					local _q = (syn and syn.queue_on_teleport) or queue_on_teleport
+					if _q then
+						_q("repeat task.wait() until game:IsLoaded()\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/LongDo8593/DTL-HUB/refs/heads/main/DTLHub_source_no_anhdomixi.luau\"))()")
+					end
+				end)
 				replicated.__ServerBrowser:InvokeServer("teleport", game.JobId)
 			end,
 		})
@@ -9606,6 +9630,12 @@ repeat
 				end
 				if (#s1) > 0 then
 					v3 = s1[math.random(1, #s1)]
+					pcall(function()
+						local _q = (syn and syn.queue_on_teleport) or queue_on_teleport
+						if _q then
+							_q("repeat task.wait() until game:IsLoaded()\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/LongDo8593/DTL-HUB/refs/heads/main/DTLHub_source_no_anhdomixi.luau\"))()")
+						end
+					end)
 					pcall(function()
 						local s1, s2
 						s1 = v2
@@ -9727,6 +9757,12 @@ repeat
 						if not v6 then
 							Hop()
 						else
+							pcall(function()
+								local _q = (syn and syn.queue_on_teleport) or queue_on_teleport
+								if _q then
+									_q("repeat task.wait() until game:IsLoaded()\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/LongDo8593/DTL-HUB/refs/heads/main/DTLHub_source_no_anhdomixi.luau\"))()")
+								end
+							end)
 							pcall(function()
 								local s1, s2
 								s1 = v5
@@ -10690,7 +10726,7 @@ repeat
 		_S[63], _S[64] = Hub.State_473.AddParagraph, Hub.State_473
 		_S[65] = { Title = "Crash, use new hop", Content = "Bấm vào đây để copy script hop mới." }
 		_S[67] = function()
-			setclipboard("loadstring(game:HttpGet(\"https://raw.githubusercontent.com/realkidhub/realkid/refs/heads/main/RealKidHop.lua\"))()")
+			setclipboard("loadstring(game:HttpGet(\"https://raw.githubusercontent.com/LongDo8593/DTL-HUB/refs/heads/main/DTLHub_source_no_anhdomixi.luau\"))()")
 		end
 		_S[65].Callback = _S[67]
 		_S[63](_S[64], _S[65])
@@ -25548,27 +25584,27 @@ repeat
 						s2 = 0
 						while true do
 							if not _G.AutoBerry then
-								if s2 == 0 and (_G.AutoHopBerry and _G.AutoBerry) then
+								if s2 == 0 and _G.AutoHopBerry then
 									Hub.Window:Notify({
 										Title = "DTL HUB",
 										Content = "Đang hop server tìm berry",
 										Image = "",
 										Duration = 5,
 									})
-									task.wait(5)
+									task.wait(1)
 									Hop()
 								end
 								return
 							end
 							if not (s1 < 300) then
-								if s2 == 0 and (_G.AutoHopBerry and _G.AutoBerry) then
+								if s2 == 0 and _G.AutoHopBerry then
 									Hub.Window:Notify({
 										Title = "DTL HUB",
 										Content = "Đang hop server tìm berry",
 										Image = "",
 										Duration = 5,
 									})
-									task.wait(5)
+									task.wait(1)
 									Hop()
 								end
 								return
@@ -25581,14 +25617,14 @@ repeat
 							if s4 then
 								s4 = 0
 							else
-								if s1 == 0 and (_G.AutoHopBerry and _G.AutoBerry) then
+								if _G.AutoHopBerry then
 									Hub.Window:Notify({
 										Title = "DTL HUB",
 										Content = "Đang hop server tìm berry",
 										Image = "",
 										Duration = 5,
 									})
-									task.wait(5)
+									task.wait(1)
 									Hop()
 								end
 								return
@@ -25612,14 +25648,14 @@ repeat
 								s5 = s5 or s4 > 10
 							until s5
 							if not _G.AutoBerry then
-								if s1 == 0 and (_G.AutoHopBerry and _G.AutoBerry) then
+								if _G.AutoHopBerry then
 									Hub.Window:Notify({
 										Title = "DTL HUB",
 										Content = "Đang hop server tìm berry",
 										Image = "",
 										Duration = 5,
 									})
-									task.wait(5)
+									task.wait(1)
 									Hop()
 								end
 								return
@@ -25815,7 +25851,7 @@ repeat
 								if s1 then
 									if type(Hop) == "function" then
 										Hop()
-										task.wait(10)
+										task.wait(2)
 									end
 									return
 								end
@@ -41246,6 +41282,9 @@ _S[2] = Hub.Window
 -- TAB: Sea Events / Leviathan / Mirage / Kitsune
 -- ============================================================================
 _S[1] = _S[2]:MakeTab({ Title = "Sea Event", Icon = "puzzle" })
+Hub.TabChristmasEvent = Hub.Window:MakeTab({ Title = "Christmas Event" })
+Hub.TabChristmasEvent:AddSection("Coming Soon... Wait Big Update")
+Hub.TabChristmasEvent:AddParagraph("Coming Soon... Wait Big Update", "Coming Soon... Wait Big Update")
 if World3 then
 	_S[2] = Hub.Window:MakeTab({ Title = "Draco/Prehistoric", Icon = "bone" })
 	_S[2]:AddSection("Dojo Trainer")
@@ -49936,7 +49975,7 @@ _S[1]:AddToggle({
 		if not syn then
 			s1 = queue_on_teleport
 			if s1 then
-				s1("repeat task.wait() until game:IsLoaded()\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/realkidhub/realkid/refs/heads/main/main.lua\"))()")
+				s1("repeat task.wait() until game:IsLoaded()\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/LongDo8593/DTL-HUB/refs/heads/main/DTLHub_source_no_anhdomixi.luau\"))()")
 			end
 			return
 		else
@@ -49944,12 +49983,12 @@ _S[1]:AddToggle({
 			if not s1 then
 				s1 = queue_on_teleport
 				if s1 then
-					s1("repeat task.wait() until game:IsLoaded()\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/realkidhub/realkid/refs/heads/main/main.lua\"))()")
+					s1("repeat task.wait() until game:IsLoaded()\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/LongDo8593/DTL-HUB/refs/heads/main/DTLHub_source_no_anhdomixi.luau\"))()")
 				end
 				return
 			else
 				if s1 then
-					s1("repeat task.wait() until game:IsLoaded()\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/realkidhub/realkid/refs/heads/main/main.lua\"))()")
+					s1("repeat task.wait() until game:IsLoaded()\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/LongDo8593/DTL-HUB/refs/heads/main/DTLHub_source_no_anhdomixi.luau\"))()")
 				end
 				return
 			end
