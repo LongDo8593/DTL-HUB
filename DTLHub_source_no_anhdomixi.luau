@@ -229,7 +229,7 @@ repeat
 			SoulGuitar = false
 			KenTest = true
 			debug = false
-			Sec = 0.1
+			Sec = 0.25
 			ClickState = 0
 			Num_self = 25
 			plr.CharacterAdded:Connect(function(v1)
@@ -9401,11 +9401,11 @@ repeat
 		_S[3] = tonumber
 		_S[3] = _S[3](getgenv().Flags.TweenSpeedV4)
 		if not _S[3] then
-			Hub.State_470 = 160
+			Hub.State_470 = 190
 		else
 			Hub.State_470 = _S[3]
 		end
-		_S[2] = _S[2](Hub.State_470, 150, 200)
+		_S[2] = _S[2](Hub.State_470, 150, 340)
 		_S[1].TweenSpeed = _S[2]
 		_S[3] = getgenv()
 		_S[4] = math.clamp
@@ -49850,14 +49850,14 @@ _S[1]:AddSlider({
 		while true do
 			if _pc == 1 then
 				v4 = math.clamp(tonumber(v1) or 190, 150, 340)
-				getgenv().TweenSpeed = math.min(v4, 200)
+				getgenv().TweenSpeed = v4
 				if Hub.ActiveTween then
 					Hub.ActiveTween:Cancel()
 					Hub.ActiveTween = nil
 				end
 				Hub.StopTween()
 				Hub.LastTargetPos = Vector3.new(0, 0, 0)
-				if not (v4 > 200) then
+				if not (v4 > 340) then
 					getgenv().TweenSpeed = v4
 					return v4
 				end
