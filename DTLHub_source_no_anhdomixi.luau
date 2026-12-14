@@ -229,7 +229,7 @@ repeat
 			SoulGuitar = false
 			KenTest = true
 			debug = false
-			Sec = 0.25
+			Sec = 0.3
 			ClickState = 0
 			Num_self = 25
 			plr.CharacterAdded:Connect(function(v1)
@@ -1359,6 +1359,10 @@ repeat
 					-- [DTL HUB] Avatar icon cho Menu Hop (Redz remake khong co o icon, chen thu cong vao TopBar).
 					pcall(function()
 						local _img = (getgenv().UIColor and getgenv().UIColor["Logo Image"]) or getgenv().DTLHubAvatarImage or ""
+						if isfile and isfile("DTLHub/icon_aura.png") and getcustomasset then
+							local _ok0, _a0 = pcall(function() return getcustomasset("DTLHub/icon_aura.png") end)
+							if _ok0 and _a0 then _img = _a0 end
+						end
 						if type(_img) == "string" and _img:sub(1, 4) == "http" and writefile and getcustomasset then
 							local _ok, _data = pcall(function() return game:HttpGet(_img) end)
 							if _ok and type(_data) == "string" and #_data > 1000 then
@@ -5430,7 +5434,7 @@ repeat
 								s3 = math.abs(v2_3.Position.Y - v2_2.Y)
 								s3 = s3 / getgenv().BoatSpeed or 0
 							end
-							s4 = TW:Create(Hub.AntiFallPart, TweenInfo.new((s2 - v2_2).Magnitude / s1, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, s3), { Position = s2 })
+							s4 = TW:Create(Hub.AntiFallPart, TweenInfo.new(math.max((s2 - v2_2).Magnitude / s1, 0.02), Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, s3), { Position = s2 })
 							v2_5 = s4
 							Hub.ActiveTween = s4
 							v2_5.Completed:Connect(function()
@@ -25650,7 +25654,7 @@ repeat
 										Image = "",
 										Duration = 5,
 									})
-									task.wait(1)
+									task.wait(5)
 									Hop()
 								end
 								return
@@ -25663,7 +25667,7 @@ repeat
 										Image = "",
 										Duration = 5,
 									})
-									task.wait(1)
+									task.wait(5)
 									Hop()
 								end
 								return
@@ -25683,7 +25687,7 @@ repeat
 										Image = "",
 										Duration = 5,
 									})
-									task.wait(1)
+									task.wait(5)
 									Hop()
 								end
 								return
@@ -25714,7 +25718,7 @@ repeat
 										Image = "",
 										Duration = 5,
 									})
-									task.wait(1)
+									task.wait(5)
 									Hop()
 								end
 								return
@@ -25910,7 +25914,7 @@ repeat
 								if s1 then
 									if type(Hop) == "function" then
 										Hop()
-										task.wait(2)
+										task.wait(10)
 									end
 									return
 								end
