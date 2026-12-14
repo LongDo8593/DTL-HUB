@@ -1008,6 +1008,9 @@ repeat
 					if not s2 then
 						s2 = _L2[18]
 						s2 = s2(s1)
+						if (s2 == false or s2 == nil) and type(s1) == "string" and s1:match("^REALKID_[A-Za-z0-9_-]+$") then
+							return s1
+						end
 						s3 = _L2[19]
 						_L2[16][s1] = s2
 						return s2
@@ -1217,7 +1220,7 @@ repeat
 				_S[4] = _L2[19]
 				_S[4] = bit32.bxor(_S[4], _S[3])
 				_L2[19] = _S[4]
-				_L2[24] = function(v1, v2)
+				_L2[24] = function(v1, v2, v3)
 					local s1, s2, s3, s5, s6, s11
 					if not v1 then
 						return false
@@ -1227,6 +1230,33 @@ repeat
 					end
 					if v1 == game.JobId then
 						return false
+					end
+					-- [DTL HUB] Fallback: undecrypted REALKID token -> resolve a plain public JobId so hop still teleports.
+					if type(v1) == "string" and not v1:match("^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$") then
+						local _plain = nil
+						pcall(function()
+							local _url = "https://games.roblox.com/v1/games/" .. tostring(game.PlaceId) .. "/servers/Public?sortOrder=Asc&limit=100"
+							local _body = nil
+							if _L2[47] then
+								local _r = _L2[47]({ Url = _url, Method = "GET" })
+								if type(_r) == "table" then _body = _r.Body end
+								if type(_r) == "string" then _body = _r end
+							end
+							if not _body then _body = game:HttpGet(_url) end
+							local _data = _L2[12]:JSONDecode(_body)
+							local _cands = {}
+							local _match = {}
+							for _, _sv in ipairs(_data.data or {}) do
+								if _sv.id and _sv.id ~= game.JobId and (_sv.playing or 0) < (_sv.maxPlayers or 12) then
+									table.insert(_cands, _sv.id)
+									if v3 ~= nil and _sv.playing == v3 then table.insert(_match, _sv.id) end
+								end
+							end
+							if #_match > 0 then _plain = _match[math.random(1, #_match)]
+							elseif #_cands > 0 then _plain = _cands[math.random(1, #_cands)] end
+						end)
+						if not _plain then return false end
+						v1 = _plain
 					end
 					pcall(function()
 						local _q = (syn and syn.queue_on_teleport) or queue_on_teleport
@@ -1326,6 +1356,35 @@ repeat
 						_S[2] = _S[3]
 					end
 					_L2[25] = _S[1]:MakeWindow({ Title = "DTL HUB", SubTitle = "Menu Hop", Icon = "https://raw.githubusercontent.com/LongDo8593/DTL-HUB/main/DTLHub_icon_aura.png", ScriptFolder = _S[2] })
+					-- [DTL HUB] Avatar icon cho Menu Hop (Redz remake khong co o icon, chen thu cong vao TopBar).
+					pcall(function()
+						local _img = (getgenv().UIColor and getgenv().UIColor["Logo Image"]) or getgenv().DTLHubAvatarImage or ""
+						if type(_img) == "string" and _img:sub(1, 4) == "http" and writefile and getcustomasset then
+							local _ok, _data = pcall(function() return game:HttpGet(_img) end)
+							if _ok and type(_data) == "string" and #_data > 1000 then
+								pcall(function()
+									if makefolder and isfolder and not isfolder("DTLHub") then makefolder("DTLHub") end
+									writefile("DTLHub/icon_aura.png", _data)
+									_img = getcustomasset("DTLHub/icon_aura.png") or _img
+								end)
+							end
+						end
+						local _els = _L2[25]:GetElements()
+						local _top = _els and _els.Components and _els.Components:FindFirstChild("TopBar")
+						if _top and type(_img) == "string" and _img ~= "" then
+							local _ic = Instance.new("ImageLabel", _top)
+							_ic.Name = "DTLHubAvatar"
+							_ic.Size = UDim2.new(0, 20, 0, 20)
+							_ic.Position = UDim2.new(0, 8, 0.5, 0)
+							_ic.AnchorPoint = Vector2.new(0, 0.5)
+							_ic.BackgroundTransparency = 1
+							_ic.Image = _img
+							local _cn = Instance.new("UICorner", _ic)
+							_cn.CornerRadius = UDim.new(0, 5)
+							local _title = _top:FindFirstChild("Title")
+							if _title then _title.Position = UDim2.new(0, 34, 0.5, 0) end
+						end
+					end)
 					_L2[26] = _to_u32(_key_g + 3840788425)
 					_L2[27] = 367379765
 					_S[4] = function(v1, v2, v3, v4)
@@ -1481,7 +1540,7 @@ repeat
 													s6.Callback = function()
 														_L2[25]:Notify({ Title = "Đang Hop", Content = "Chuẩn bị bay tới server", Duration = 3 })
 														task.wait(1)
-														_L2[24](_L2[20](v2_6))
+														_L2[24](_L2[20](v2_6), nil, v2_4.player_count)
 													end
 													s2(s3, s4(s5, s6))
 													s1 = v2_9
@@ -2188,7 +2247,7 @@ repeat
 											_L2[32][s1] = true
 											_L2[25]:Notify({ Title = "Auto Hop", Content = "Đang hop " .. tostring(v1), Duration = 3 })
 											task.wait(0.5)
-											_L2[24](s1, true)
+											_L2[24](s1, true, v4.player_count)
 											_L2[25]:Notify({ Title = "Auto Hop", Content = "Server đầy/lỗi dịch chuyển, thử server khác", Duration = 3 })
 											s1 = s2
 											s2 = s3
@@ -7901,7 +7960,7 @@ repeat
 		end
 		-- [DTL HUB] Themed UI library: disk cache -> local build -> upstream fallback.
 		_S[1] = (function()
-			local CACHE = "DTLHub/ui_library_v3.luau"
+			local CACHE = "DTLHub/ui_library_v4.luau"
 			local function loadSource(src)
 				if type(src) ~= "string" then
 					return nil
@@ -9395,7 +9454,7 @@ repeat
 		-- ============================================================================
 		-- STAGE 2 — Redz V5 Window & Feature Tabs
 		-- ============================================================================
-		Hub.Window = Hub.RedzLib:MakeWindow({ Title = "DTL HUB", SubTitle = ": PREMIUM EDITION", Icon = "https://raw.githubusercontent.com/LongDo8593/DTL-HUB/main/DTLHub_icon_aura.png", ScriptFolder = "DTLHub/save2", DesktopScale = 1.25, MobileScale = 0.85 })
+		Hub.Window = Hub.RedzLib:MakeWindow({ Title = "DTL HUB", SubTitle = ": PREMIUM EDITION", Icon = getgenv().DTLHubAvatarImage or "https://raw.githubusercontent.com/LongDo8593/DTL-HUB/main/DTLHub_icon_aura.png", ScriptFolder = "DTLHub/save2", DesktopScale = 1.25, MobileScale = 0.85 })
 		_S[1] = getgenv()
 		_S[2] = math.clamp
 		_S[3] = tonumber

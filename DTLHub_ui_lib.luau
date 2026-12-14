@@ -50,6 +50,24 @@ local T1UIColor = {
 	["Text Stroke Transparency"] = 0.5,
 }
 getgenv().UIColor = T1UIColor
+-- [DTL HUB] Resolve avatar: Roblox ImageLabel khong doc https URL, tai PNG ve roi dung getcustomasset.
+local function _DTLResolveLogo(u)
+	if type(u) ~= "string" or u == "" then return u end
+	if u:sub(1, 11) == "rbxassetid:" or u:sub(1, 10) == "rbxasset:/" then return u end
+	if u:sub(1, 4) ~= "http" then return u end
+	if not (getcustomasset and writefile and game and game.HttpGet) then return u end
+	local ok, data = pcall(function() return game:HttpGet(u) end)
+	if not ok or type(data) ~= "string" or #data < 1000 then return u end
+	local ok2, asset = pcall(function()
+		if makefolder and isfolder and not isfolder("DTLHub") then makefolder("DTLHub") end
+		writefile("DTLHub/icon_aura.png", data)
+		return getcustomasset("DTLHub/icon_aura.png")
+	end)
+	if ok2 and asset then return asset end
+	return u
+end
+getgenv().UIColor["Logo Image"] = _DTLResolveLogo(getgenv().UIColor["Logo Image"])
+getgenv().DTLHubAvatarImage = getgenv().UIColor["Logo Image"]
 getgenv().AllControls = {}
 getgenv().UIToggled = false
 
@@ -330,8 +348,8 @@ local libCreateNoti = function(Setting)
 	Ruafimg.BackgroundTransparency = 1.000
 	Ruafimg.Position = UDim2.new(0, 5, 0, getgenv().T1 and 5 or 0)
 	Ruafimg.Size = UDim2.new(0, getgenv().T1 and 30 or 25, 0, getgenv().T1 and 15 or 25)
-	Ruafimg.Image = ""
-	Ruafimg.Visible = false
+	Ruafimg.Image = getgenv().UIColor["Logo Image"] or ""
+	Ruafimg.Visible = Ruafimg.Image ~= ""
 
 	RuafimgCorner.CornerRadius = UDim.new(1, 0)
 	RuafimgCorner.Name = "RuafimgCorner"
@@ -452,7 +470,8 @@ function Library:CreateWindow(Setting)
     getgenv().MainDesc = Setting.Desc or Setting.Subtitle or ""
     
     if Setting.Image then
-        getgenv().UIColor["Logo Image"] = Setting.Image
+        getgenv().UIColor["Logo Image"] = _DTLResolveLogo(Setting.Image)
+		getgenv().DTLHubAvatarImage = getgenv().UIColor["Logo Image"]
     end
     
 	local djtmemay = false
@@ -624,8 +643,8 @@ function Library:CreateWindow(Setting)
 	Ruafimg.BackgroundTransparency = 1.000
 	Ruafimg.Position = UDim2.new(0, 5, 0, 0)
 	Ruafimg.Size = UDim2.new(0, 25, 0, 25)
-	Ruafimg.Image = ""
-	Ruafimg.Visible = false
+	Ruafimg.Image = getgenv().UIColor["Logo Image"] or ""
+	Ruafimg.Visible = Ruafimg.Image ~= ""
 
 	local DTLHubLogo = Instance.new("Frame", TopMain)
 	DTLHubLogo.Name = "DTLHubLogo"
@@ -645,6 +664,7 @@ function Library:CreateWindow(Setting)
 	DTLHubLogoText.Font = Enum.Font.GothamBlack
 	DTLHubLogoText.TextSize = 7
 	DTLHubLogoText.TextColor3 = Color3.fromRGB(255, 255, 255)
+	DTLHubLogo.Visible = not Ruafimg.Visible
 
 	TextLabelMain.Name = "TextLabelMain"
 	TextLabelMain.Parent = TopMain
