@@ -822,7 +822,7 @@ repeat
 								return game:HttpGet(v1)
 							else
 								s1 = _L2[47]
-								s2 = { Url = v1, Method = "GET" }
+								s2 = { Url = v1, Method = "GET", Headers = { ["User-Agent"] = "Mozilla/5.0" } }
 								s5 = s1(s2)
 								if not ((type(s5) == "table")) then
 									s1 = s5
@@ -833,6 +833,13 @@ repeat
 										s1 = s2
 									end
 								end
+								-- [DTL HUB] API 403 khi thieu User-Agent -> body khong phai JSON thi thu lai bang game:HttpGet (UA WinInet).
+								if type(s1) ~= "string" or not (s1:sub(1, 1) == "[" or s1:sub(1, 1) == "{" or s1:find("jobId", 1, true)) then
+									local _okf, _fb = pcall(function() return game:HttpGet(v1) end)
+									if _okf and type(_fb) == "string" and (_fb:sub(1, 1) == "[" or _fb:sub(1, 1) == "{" or _fb:find("jobId", 1, true)) then
+										s1 = _fb
+									end
+								end
 								return s1
 							end
 						end
@@ -841,7 +848,7 @@ repeat
 						v4 = s2
 						v2 = true
 					end)
-					s1 = tick() + 5
+					s1 = tick() + 10
 					while true do
 						task.wait()
 						if v2 or tick() >= s1 then
