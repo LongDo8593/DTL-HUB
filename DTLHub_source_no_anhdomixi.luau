@@ -2225,6 +2225,30 @@ repeat
 						if _L2[41](v1, s1) then
 							return _L2[42](v1, s1, v2, s2)
 						end
+						-- [DTL HUB] Moon targets: API khong co server trang cho sea hien tai -> lay public servers, vao kiem tra trang roi hop tiep neu sai pha.
+						if v1 == "Near Full Moon" or v1 == "Full Moon" then
+							getgenv().DTLMoonHunt = { Want = v1, Tries = 0, Exp = tick() + 600 }
+							pcall(function()
+								if writefile then writefile("dtlhub_moonhunt.txt", v1 .. "|" .. tostring(tick() + 600)) end
+							end)
+							local _cands = {}
+							pcall(function()
+								local _url = "https://games.roblox.com/v1/games/" .. tostring(game.PlaceId) .. "/servers/Public?sortOrder=Asc&limit=100"
+								local _body = game:HttpGet(_url)
+								local _data = _L2[12]:JSONDecode(_body)
+								for _, _sv in ipairs(_data.data or {}) do
+									if _sv.id and _sv.id ~= game.JobId and (_sv.playing or 0) < (_sv.maxPlayers or 12) then
+										table.insert(_cands, { jobId = _sv.id, player_count = _sv.playing })
+									end
+								end
+							end)
+							if #_cands > 0 then
+								local _pick = _cands[math.random(1, #_cands)]
+								_L2[25]:Notify({ Title = "Auto Hop", Content = "Đang hop tìm trăng: " .. tostring(v1), Duration = 3 })
+								_L2[24](_pick.jobId, true, _pick.player_count)
+								return false
+							end
+						end
 						s1, s2, s3 = _L2[23], s1, 1
 						s1 = s1(s2)
 						s4 = 2
@@ -4575,7 +4599,13 @@ repeat
 					if _pc == 1 then
 						v15 = bit32.bxor(84811402, 0)
 						if tick() < Hub.State_54 then
-							return
+							if (Hub.State_54 == math.huge or Hub.Flag_47) and (tick() - (Hub.State_55 or 0)) > 5 then
+								-- [DTL HUB] Watchdog: khoa huge/Flag_47 bi ket khien _tp dung vinh vien (vd bay len ne Sea Beast roi dung im) -> tu reset.
+								Hub.State_54 = tick()
+								Hub.Flag_47 = false
+							else
+								return
+							end
 						end
 						s1 = plr.Character
 						v16 = s1
@@ -9465,6 +9495,56 @@ repeat
 		-- ============================================================================
 		-- STAGE 2 — Redz V5 Window & Feature Tabs
 		-- ============================================================================
+		-- [DTL HUB] MoonHunt: sau khi hop vao server moi, kiem tra pha trang; sai pha thi hop tiep (toi da 15 lan / 10 phut).
+		task.spawn(function()
+			pcall(function()
+				if not (isfile and readfile and isfile("dtlhub_moonhunt.txt")) then return end
+				local _c = readfile("dtlhub_moonhunt.txt")
+				local _want, _exp = _c:match("^([^|]+)|(%d+)$")
+				if not _want or not _exp then return end
+				if tick() > tonumber(_exp) then return end
+				local _tries = 0
+				if isfile("dtlhub_moonhunt_tries.txt") then _tries = tonumber(readfile("dtlhub_moonhunt_tries.txt")) or 0 end
+				if _tries >= 15 then return end
+				local _tex = ""
+				pcall(function()
+					local _sky = Lighting:FindFirstChild("Sky") or Lighting:FindFirstChild("FantasySky")
+					if _sky then _tex = _sky.MoonTextureId or "" end
+				end)
+				if not _tex or _tex == "" then
+					pcall(function() _tex = Getmoon() or "" end)
+				end
+				local _ct = Lighting.ClockTime
+				local _ok = false
+				if _want == "Near Full Moon" then
+					if _tex == "http://www.roblox.com/asset/?id=9709149052" then _ok = true
+					elseif _tex == "http://www.roblox.com/asset/?id=9709149431" then _ok = (_ct > 12 and _ct <= 18) end
+				elseif _want == "Full Moon" then
+					if _tex == "http://www.roblox.com/asset/?id=9709149431" then _ok = (_ct <= 5 or _ct > 18) end
+				end
+				if _ok then
+					writefile("dtlhub_moonhunt.txt", "")
+					writefile("dtlhub_moonhunt_tries.txt", "0")
+					return
+				end
+				writefile("dtlhub_moonhunt_tries.txt", tostring(_tries + 1))
+				local _url = "https://games.roblox.com/v1/games/" .. tostring(game.PlaceId) .. "/servers/Public?sortOrder=Asc&limit=100"
+				local _data = Hub.HttpService:JSONDecode(game:HttpGet(_url))
+				local _cands = {}
+				for _, _sv in ipairs(_data.data or {}) do
+					if _sv.id and _sv.id ~= game.JobId and (_sv.playing or 0) < (_sv.maxPlayers or 12) then table.insert(_cands, _sv.id) end
+				end
+				if #_cands > 0 then
+					local _pick = _cands[math.random(1, #_cands)]
+					writefile("dtlhub_moonhunt.txt", _want .. "|" .. _exp)
+					pcall(function()
+						local _q = (syn and syn.queue_on_teleport) or queue_on_teleport
+						if _q then _q("repeat task.wait() until game:IsLoaded()\nloadstring(game:HttpGet(\"https://raw.githubusercontent.com/LongDo8593/DTL-HUB/refs/heads/main/DTLHub_source_no_anhdomixi.luau\"))()") end
+					end)
+					game:GetService("ReplicatedStorage"):WaitForChild("__ServerBrowser"):InvokeServer("teleport", _pick)
+				end
+			end)
+		end)
 		Hub.Window = Hub.RedzLib:MakeWindow({ Title = "DTL HUB", SubTitle = ": PREMIUM EDITION", Icon = getgenv().DTLHubAvatarImage or "https://raw.githubusercontent.com/LongDo8593/DTL-HUB/main/DTLHub_icon_aura.png", ScriptFolder = "DTLHub/save2", DesktopScale = 1.25, MobileScale = 0.85 })
 		_S[1] = getgenv()
 		_S[2] = math.clamp
@@ -9475,7 +9555,7 @@ repeat
 		else
 			Hub.State_470 = _S[3]
 		end
-		_S[2] = _S[2](Hub.State_470, 150, 340)
+		_S[2] = _S[2](Hub.State_470, 150, 200)
 		_S[1].TweenSpeed = _S[2]
 		_S[3] = getgenv()
 		_S[4] = math.clamp
@@ -22947,6 +23027,10 @@ repeat
 									s2, s3, s4 = s3, s2, 0
 									s2(s3)
 								end
+								-- [DTL HUB] Uu tien pha binh: du 4/4 mat + chua co Tyrant thi nhường cho vòng phá bình riêng, bật all farm khác cũng không giành mất.
+								if _G.IsBreakingBottles then
+									return
+								end
 								if not _G.AutoMiror then
 									_pc = 12
 								else
@@ -24028,14 +24112,15 @@ repeat
 				local s1
 				s1 = workspace.Map:FindFirstChild("TikiOutpost")
 				if s1 then
-					s1 = s1:FindFirstChild("EagleBossArena", true)
+					s1 = s1:FindFirstChild("EagleBossArena", true) or s1:FindFirstChild("EagleBossArena")
 				end
 				if not s1 then
 					return
 				end
-				for _, v2 in ipairs(s1:GetChildren()) do
+				for _, v2 in ipairs(s1:GetDescendants()) do
 					if v2.Name == "Tree" and not v2:GetAttribute("AlreadyDestroyedClient") then
-						return v2
+						local _pp = v2.PrimaryPart or v2:FindFirstChildWhichIsA("BasePart", true)
+						if _pp then return v2 end
 					end
 				end
 			end
@@ -24044,13 +24129,45 @@ repeat
 			task.spawn(function()
 				local s2
 				while task.wait(Sec) do
-					workspace.Enemies:FindFirstChild("Tyrant of the Skies")
-					s2 = _G.FarmPhaBinh
-					if s2 then
+					local _tyrant = workspace.Enemies:FindFirstChild("Tyrant of the Skies")
+					-- [DTL HUB] Fix: truoc day vong lap nay luon reset IsBreakingBottles=false + TyrantBottleTarget=nil nen khong bao gio pha binh.
+					s2 = false
+					if _G.FarmPhaBinh and not _tyrant then
 						s2 = Hub.Func_215() == 4
 					end
-					_G.IsBreakingBottles = false
-					getgenv().TyrantBottleTarget = nil
+					if s2 then
+						_G.IsBreakingBottles = true
+						getgenv().TyrantBottleTarget = Hub.Func_217()
+						-- [DTL HUB] Pha binh: bay toi gan binh, set MousePos vao binh roi danh bang GlobalSkills nhu danh quai.
+						pcall(function()
+							local _tgt = getgenv().TyrantBottleTarget
+							if _tgt and _tgt.Parent then
+								local _pp = _tgt.PrimaryPart or _tgt:FindFirstChildWhichIsA("BasePart", true)
+								if _pp then
+									MousePos = _pp.Position
+									local _hrp = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
+									if _hrp and (_hrp.Position - _pp.Position).Magnitude > 30 then
+										_tp(_pp.CFrame * CFrame.new(0, 10, 0))
+									end
+									if _G.UseSkullGuitarBottles then
+										-- [DTL HUB] Skull Guitar: equip dan roi ban TAP vao binh (truoc day chi spam melee bang weapon thuong).
+										pcall(function()
+											if GetIn and GetIn("Skull Guitar") then
+												replicated.Remotes.CommF_:InvokeServer("LoadItem", "Skull Guitar")
+											end
+										end)
+										if UseGlobalSkills then UseGlobalSkills("Gun") end
+									else
+										EquipWeapon(_G.SelectWeapon)
+										if UseGlobalSkills then UseGlobalSkills("Melee") end
+									end
+								end
+							end
+						end)
+					else
+						_G.IsBreakingBottles = false
+						getgenv().TyrantBottleTarget = nil
+					end
 				end
 			end)
 			Hub.State_20 = Hub.State_20 - 1760267
@@ -43974,6 +44091,10 @@ if World3 then
 						if not hrp then
 							return false
 						end
+						if (Hub.State_54 == math.huge or Hub.Flag_47) and (tick() - (Hub.State_55 or 0)) > 5 then
+							Hub.State_54 = tick()
+							Hub.Flag_47 = false
+						end
 						if Hub.Flag_47 then
 							return false
 						end
@@ -49920,14 +50041,14 @@ _S[1]:AddSlider({
 		while true do
 			if _pc == 1 then
 				v4 = math.clamp(tonumber(v1) or 190, 150, 340)
-				getgenv().TweenSpeed = v4
+				getgenv().TweenSpeed = math.min(v4, 200)
 				if Hub.ActiveTween then
 					Hub.ActiveTween:Cancel()
 					Hub.ActiveTween = nil
 				end
 				Hub.StopTween()
 				Hub.LastTargetPos = Vector3.new(0, 0, 0)
-				if not (v4 > 340) then
+				if not (v4 > 200) then
 					getgenv().TweenSpeed = v4
 					return v4
 				end
@@ -52415,6 +52536,9 @@ for _, _p in ipairs(v2_7) do local _q = (type(_p) == "table" and _p[2]) or _p; i
 				s1 = _G.UseSkullGuitarBottles
 				if s1 then
 					s1 = getgenv().TyrantBottleTarget
+				end
+				if not s1 and _G.FarmPhaBinh and _G.IsBreakingBottles then
+					s1 = Hub.Func_217 and Hub.Func_217()
 				end
 			end
 			if not s1 then
