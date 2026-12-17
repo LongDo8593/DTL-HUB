@@ -1431,7 +1431,36 @@ repeat
 										if not ((#s1) > 0) then
 											s1 = s2
 											s1 = s1 == 0
-											if s1 then
+											-- [DTL HUB] Fallback danh sach: API khong co server muc tieu (vd Dough King/Rip Indra o Sea 1) thi lay public servers de van co danh sach bam-hop nhu video.
+											pcall(function()
+												local _url = "https://games.roblox.com/v1/games/" .. tostring(game.PlaceId) .. "/servers/Public?sortOrder=Asc&limit=100"
+												local _body = nil
+												if _L2[47] then
+													local _r = _L2[47]({ Url = _url, Method = "GET", Headers = { ["User-Agent"] = "Mozilla/5.0" } })
+													if type(_r) == "table" then _body = _r.Body end
+													if type(_r) == "string" then _body = _r end
+												end
+												if not _body then _body = game:HttpGet(_url) end
+												local _data = _L2[12]:JSONDecode(_body)
+												local _now = os.time()
+												for _, _sv in ipairs(_data.data or {}) do
+													if _sv.id and _sv.id ~= game.JobId then
+														local _nm = v1
+														local _pc2 = _sv.playing or 0
+														local _btn = v5:AddButton({
+															Name = string.format("Server: %s | %s/12 | 0 giây trước", _nm, tostring(_pc2)),
+															Debounce = 3,
+															Callback = function()
+																_L2[25]:Notify({ Title = "Đang Hop", Content = "Chuẩn bị bay tới server", Duration = 3 })
+																task.wait(1)
+																_L2[24](_sv.id, nil, _pc2)
+															end,
+														})
+														table.insert(v6, _btn)
+													end
+												end
+											end)
+											if s1 and #v6 == 0 then
 												_L2[25]:Notify({ Title = "Trống", Content = "Hiện tại không có server nào hoạt động", Duration = 3 })
 											end
 											return
@@ -1462,7 +1491,7 @@ repeat
 											end
 											s9 = s1(s3)
 											v2_6 = s9
-											s9 = (#s9) == 99
+											s9 = (#s9) >= 90
 											if not s9 then
 												s1 = s2
 												s2 = s4
@@ -1482,9 +1511,7 @@ repeat
 												if s7 then
 													v2_9 = s1 + 1
 													s7 = v2_4.name == "Core"
-													if not s7 then
-														s1 = s7
-													else
+													if s7 then
 														s1 = "Nhà Máy"
 													end
 													if not s1 then
