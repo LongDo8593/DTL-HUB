@@ -5405,7 +5405,7 @@ repeat
 								s3 = math.abs(v2_3.Position.Y - v2_2.Y)
 								s3 = s3 / getgenv().BoatSpeed or 0
 							end
-							s4 = TW:Create(Hub.AntiFallPart, TweenInfo.new(math.max((s2 - v2_2).Magnitude / s1, 0.02), Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, s3), { Position = s2 })
+							s4 = TW:Create(Hub.AntiFallPart, TweenInfo.new((s2 - v2_2).Magnitude / s1, Enum.EasingStyle.Linear, Enum.EasingDirection.Out, 0, false, s3), { Position = s2 })
 							v2_5 = s4
 							Hub.ActiveTween = s4
 							v2_5.Completed:Connect(function()
