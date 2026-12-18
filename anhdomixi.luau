@@ -2,7 +2,7 @@
 -- input: C:\Users\Admin\.gemini\antigravity\brain\6ee764d9-85da-41a7-8e39-b1e9dd5aa5fc\scratch\anhdomixi_stage2.lua (389200 bytes, sha256 07911f389cd3eaf0)
 -- dispatcher: :qm()  env entries: 278  blob field: em (229661 chars)
 -- stage-1: subst=10 entries, base85 offset=34 perm=[4, 0, 2, 1, 3] -> 183828 bytes (sha256 4396f13ab01261c5)
--- protos source: C:\Users\Admin\.gemini\antigravity\scratch\luraph_v15_decoder\out_anhdomixi\anhdomixi_stage2_capture.json (dynamic) (1 protos)  opcode map: 136 ops
+-- protos source: C:\Users\Admin\.gemini\antigravity\scratch\luraph_v15_decoder\out_anhdomixi_v2\anhdomixi_stage2_capture.json (dynamic) (1 protos)  opcode map: 136 ops
 
 -- ===== loader (from payload head) =====
 -- This file was protected using Luraph Obfuscator v15.2 [https://lura.ph/]
@@ -11,6 +11,10 @@
 -- Extracted statically from the env table; 3-level maker shape
 -- function(...) return function(...) ... return function(...) <body> end end end.
 -- Upvalue cells appear as cell[4][cell[6]] (kept verbatim).
+-- The table is declared before the makers are assigned so the
+-- file loads without "attempt to index nil".  Upvalue cells are
+-- runtime values (the VM passes them into the makers).
+local Native = {}
 
 -- Native[16] ([16] key, 1610 bytes)
 Native [16] = function (L ,C ,C ,C ,C ,C )
@@ -392,91 +396,90 @@ end ;
 end
 
 -- ===== virtualized protos (lifted; CFG-structured where reducible) =====
--- capture_22_0 (entry pc=184, instrs=9905, reachable=27, mode=state-machine (fallback))
+-- capture_22_0 (entry pc=184, instrs=9905, reachable=80, mode=structured)
 local function capture_22_0(...)
-    local r18, r33, r60, r63, r73, r98, r6859, r9298
-    local __pc = 184
-    while true do
-        if __pc == 184 then
-            r98(nil)
-            __pc = 185
-        elseif __pc == 185 then
-            r63 = 9328 - r63
-            __pc = 186
-        elseif __pc == 186 then
-            --[[REG_ASSIGN_UNKNOWN pc=186 op=68: B [ i [ N ] ] = B [ O [ N ] ] ( y [ N ] ) ;]]
-            __pc = 187
-        elseif __pc == 187 then
-            --[[UNKNOWN pc=187 op=71: k = O [ N ] ; ; Y , M , T = B [ k ] , B [ k + 1 ] , B [ k + 2 ] ; ; B [ k ] = Y ( M , T ) ;]]
-            __pc = 188
-        elseif __pc == 188 then
-            --[[unknown opcode 104]]
-            __pc = 189
-        elseif __pc == 189 then
-            --[[unknown opcode 5183]]
-            __pc = 190
-        elseif __pc == 190 then
-            --[[UNKNOWN pc=190 op=43: k = p [ P [ N ] ] ; ; k [ 4 ] [ k [ 6 ] ] [ B [ O [ N ] ] ] = Q [ N ] ;]]
-            __pc = 191
-        elseif __pc == 191 then
-            --[[unknown opcode 5200]]
-            __pc = 192
-        elseif __pc == 192 then
-            --[[REG_ASSIGN_UNKNOWN pc=192 op=105: B [ P [ N ] ] = G ( B [ Q [ N ] ] , O [ N ] ) ;]]
-            __pc = 193
-        elseif __pc == 193 then
-            --[[unknown opcode 168]]
-            __pc = 194
-        elseif __pc == 194 then
-            --[[REG_ASSIGN_UNKNOWN pc=194 op=78: B [ Q [ N ] ] = e ;]]
-            __pc = 195
-        elseif __pc == 195 then
-            --[[unknown opcode 3447]]
-            __pc = 196
-        elseif __pc == 196 then
-            r18(r9298, nil --[[u(B[Q[N]],1,B[Q[N]].n)]])
-            __pc = 197
-        elseif __pc == 197 then
-            --[[UNKNOWN pc=197 op=38: B [ O [ N ] ] [ B [ Q [ N ] ] ] = B [ i [ N ] ] ;]]
-            __pc = 198
-        elseif __pc == 198 then
-            --[[unknown opcode 3425]]
-            __pc = 199
-        elseif __pc == 199 then
-            if r33 then __pc = 200 else __pc = 200 end
-        elseif __pc == 200 then
-            r6859(nil)
-            __pc = 201
-        elseif __pc == 201 then
-            --[[unknown opcode 7372]]
-            __pc = 202
-        elseif __pc == 202 then
-            --[[unknown opcode 2897]]
-            __pc = 203
-        elseif __pc == 203 then
-            --[[REG_ASSIGN_UNKNOWN pc=203 op=53: B [ O [ N ] ] = E ( B [ Q [ N ] ] , i [ N ] ) ;]]
-            __pc = 204
-        elseif __pc == 204 then
-            --[[UNKNOWN pc=204 op=65: local m = N ; ; Cr = P [ m ] ; ; N = Q [ m ] + 1 ; ; break ; ; N = m ;]]
-            __pc = 205
-        elseif __pc == 205 then
-            --[[DECRYPT_BULK at pc 205: operand/string decrypt (see stage-2 notes)]]
-            __pc = 206
-        elseif __pc == 206 then
-            --[[unknown opcode 439]]
-            __pc = 207
-        elseif __pc == 207 then
-            --[[UNKNOWN pc=207 op=112: k = Q [ N ] ; ; B [ k ] , B [ k + 1 ] = P [ N ] , B [ O [ N ] ] ;]]
-            __pc = 208
-        elseif __pc == 208 then
-            r73(r60, r73)
-            __pc = 209
-        elseif __pc == 209 then
-            --[[unknown opcode 159]]
-            __pc = 210
-        elseif __pc == 210 then
+    local r0, r1, r2, r4, r16, r17, r30, r32, r33, r34, r36, r39, r43, r44, r55, r60, r62, r63, r70, r75, r76, r79, r80, r82, r83, r86, r88, r92, r94, r98, r103, r105, r106, r107, r109, r111, r118, r126, r137, r173, r220, r5301, r9298, r145667339
+    r98(nil)
+    r63 = 9328 - r107
+    --[[REG_ASSIGN_UNKNOWN pc=186 op=68: B [ i [ N ] ] = B [ O [ N ] ] ( y [ N ] ) ;]]
+    --[[UNKNOWN pc=187 op=71: k = O [ N ] ; ; Y , M , T = B [ k ] , B [ k + 1 ] , B [ k + 2 ] ; ; B [ k ] = Y ( M , T ) ;]]
+    --[[unknown opcode 104 at pc 188]]
+    --[[unknown opcode 5183 at pc 189]]
+    --[[UNKNOWN pc=190 op=43: k = p [ P [ N ] ] ; ; k [ 4 ] [ k [ 6 ] ] [ B [ O [ N ] ] ] = Q [ N ] ;]]
+    --[[unknown opcode 5200 at pc 191]]
+    --[[REG_ASSIGN_UNKNOWN pc=192 op=105: B [ P [ N ] ] = G ( B [ Q [ N ] ] , O [ N ] ) ;]]
+    --[[unknown opcode 168 at pc 193]]
+    --[[REG_ASSIGN_UNKNOWN pc=194 op=78: B [ Q [ N ] ] = e ;]]
+    --[[unknown opcode 3447 at pc 195]]
+    r70(r9298, nil --[[u(B[Q[N] ],1,B[Q[N] ].n)]])
+    --[[UNKNOWN pc=197 op=38: B [ O [ N ] ] [ B [ Q [ N ] ] ] = B [ i [ N ] ] ;]]
+    --[[unknown opcode 3425 at pc 198]]
+    if r33 then
+    --[[unresolved operands pc=13: k , Y , M = Q [ N ] , { ... } , i [ N ] ; ; g ( Y , 1 , k - 1 , M , B ) ; ; B [ M + k - 1 ] = J ( X ( k , ... ]]
+        --[[UNKNOWN pc=14 op=26: k , Y , M , T = O [ N ] , E ( e , q ( G ( e , 14 ) , 262143 ) , ( q ( G ( e , 28 ) , 15 ) ) ) , i [ N ] , Q [ ]]
+        --[[DECRYPT_BULK at pc 15: operand/string decrypt (see stage-2 notes)]]
+        r75 = r32 % 89
+        --[[DECRYPT_BULK at pc 17: operand/string decrypt (see stage-2 notes)]]
+        r86 = r4
+        r75 = r126 % 111
+        --[[UNKNOWN pc=20 op=26: k , Y , M , T = O [ N ] , E ( e , q ( G ( e , 14 ) , 262143 ) , ( q ( G ( e , 28 ) , 15 ) ) ) , i [ N ] , Q [ ]]
+        --[[DECRYPT_BULK at pc 21: operand/string decrypt (see stage-2 notes)]]
+        --[[DECRYPT_BULK at pc 22: operand/string decrypt (see stage-2 notes)]]
+        r103 = r44
+        r105 = r76
+        r173 = 0
+        --[[UNKNOWN pc=26 op=54: local m , d , A = P [ N ] , B [ O [ N ] ] ; ; repeat local c = d % 4294967296 ; if c ~= c then A = 0 ; break ;]]
+        r0 = -r173
+    --[[unknown opcode 5197 at pc 28]]
+    --[[unknown opcode 5207 at pc 29]]
+    --[[unknown opcode 104 at pc 30]]
+        --[[UNKNOWN pc=31 op=116: local m , d , A = Q [ N ] , B [ O [ N ] ] , I [ N ] ; ; local c , X = q ( d , 4294967295 ) , q ( A , 429496729]]
+        r145667339 = env[296]
+        r137 = r16 - 122
+        r1 = r109 == 26
+        r62(r92, r106)
+        return u ( B [ O [ N ] ] , 1 , B [ O [ N ] ] . n )
+    else
+        r75 = r88 % 18
+        --[[DECRYPT_BULK at pc 67: operand/string decrypt (see stage-2 notes)]]
+        r30 = 3 + r39
+        r83()
+        --[[UNKNOWN pc=70 op=101: k , Y = P [ N ] , B [ O [ N ] ] ; ; B [ k + 1 ] = Y ; ; B [ k ] = Y [ y [ N ] ] ;]]
+        if r2~=r79 then
+            --[[UNKNOWN pc=119 op=125: k = Q [ N ] ; ; Y , M , T = B [ k ] , B [ k + 1 ] , B [ k + 2 ] ; ; B [ k ] = Y ( M , T ) ;]]
+            --[[REG_ASSIGN_UNKNOWN pc=120 op=108: B [ Q [ N ] ] = F ( P [ N ] ) ;]]
+            --[[UNKNOWN pc=121 op=66: k = p [ Q [ N ] ] ; ; B [ O [ N ] ] = k [ 4 ] [ k [ 6 ] ] [ B [ i [ N ] ] ] ;]]
+            --[[UNKNOWN pc=122 op=24: k = P [ N ] ; ; B [ k ] , B [ k + 1 ] = Q [ N ] , Z [ N ] ;]]
+            --[[DECRYPT_BULK at pc 123: operand/string decrypt (see stage-2 notes)]]
+            r80 = r36 - nil
+    --[[unresolved operands pc=125: k , Y = { ... } , i [ N ] ; ; g ( k , 1 , O [ N ] , Y , B ) ;]]
+            --[[UNKNOWN pc=126 op=125: k = Q [ N ] ; ; Y , M , T = B [ k ] , B [ k + 1 ] , B [ k + 2 ] ; ; B [ k ] = Y ( M , T ) ;]]
+            --[[UNKNOWN pc=127 op=43: k = p [ P [ N ] ] ; ; k [ 4 ] [ k [ 6 ] ] [ B [ O [ N ] ] ] = Q [ N ] ;]]
+            --[[REG_ASSIGN_UNKNOWN pc=128 op=99: B [ P [ N ] ] = e ;]]
+            r60 = 96
             return u ( B [ O [ N ] ] , 1 , B [ O [ N ] ] . n )
-        else break end
+        end
+    --[[unknown opcode 163 at pc 72]]
+    --[[unresolved operands pc=73: k , Y = { ... } , i [ N ] ; ; g ( k , 1 , O [ N ] , Y , B ) ;]]
+    --[[unknown opcode 825 at pc 74]]
+        r43 = r34 == 74
+        r75 = r220 % 5463
+        r55 = r5301 == r111
+    --[[unknown opcode 5375 at pc 78]]
+    --[[unknown opcode 51 at pc 79]]
+    --[[unknown opcode 5010 at pc 80]]
+        --[[UNKNOWN pc=81 op=19: k = p [ O [ N ] ] ; ; k [ 4 ] [ k [ 6 ] ] = y [ N ] ; ; k = p [ Q [ N + 1 ] ] ; ; B [ P [ N + 1 ] ] = k [ 4 ] ]]
+    --[[unknown opcode 235 at pc 82]]
+        r75 = r82 % 109
+        --[[UNKNOWN pc=84 op=24: k = P [ N ] ; ; B [ k ] , B [ k + 1 ] = Q [ N ] , Z [ N ] ;]]
+        --[[UNKNOWN pc=85 op=88: k = p [ O [ N ] ] ; ; k [ 4 ] [ k [ 6 ] ] = y [ N ] ;]]
+        --[[UNKNOWN pc=86 op=101: k , Y = P [ N ] , B [ O [ N ] ] ; ; B [ k + 1 ] = Y ; ; B [ k ] = Y [ y [ N ] ] ;]]
+    --[[unknown opcode 104 at pc 87]]
+        r17 = r94[73]
+        r1(r118)
+        --[[UNKNOWN pc=90 op=112: k = Q [ N ] ; ; B [ k ] , B [ k + 1 ] = P [ N ] , B [ O [ N ] ] ;]]
+    --[[unknown opcode 1636 at pc 91]]
+        return 
     end
 end
 
@@ -547,7 +550,7 @@ end
 -- pc=62 op=1533 a=None b=1533 c=113 ; <unknown opcode>
 -- pc=63 op=36 a=None b=36 c=103 ; COND_JMP
 -- pc=64 op=91 a=None b=91 c=96 ; REG_ASSIGN_UNKNOWN
--- pc=65 op=14 a=None b=14 c=97 ; UNKNOWN
+-- pc=65 op=14 a=None b=14 c=97 ; <unknown opcode>
 -- pc=66 op=75 a=None b=75 c=18 ; MOD
 -- pc=67 op=59 a=None b=59 c=28 ; DECRYPT_BULK
 -- pc=68 op=9 a=None b=9 c=30 ; ADD
@@ -561,7 +564,7 @@ end
 -- pc=76 op=75 a=None b=75 c=5463 ; MOD
 -- pc=77 op=42 a=None b=42 c=5301 ; EQ
 -- pc=78 op=5375 a=None b=5375 c=48 ; <unknown opcode>
--- pc=79 op=51 a=None b=51 c=45 ; UNKNOWN
+-- pc=79 op=51 a=None b=51 c=45 ; <unknown opcode>
 -- pc=80 op=5010 a=None b=5010 c=109 ; <unknown opcode>
 -- pc=81 op=19 a=None b=19 c=27 ; UNKNOWN
 -- pc=82 op=235 a=None b=235 c=13 ; <unknown opcode>
@@ -581,7 +584,7 @@ end
 -- pc=96 op=100 a=None b=100 c=95 ; UNKNOWN
 -- pc=97 op=33 a=None b=33 c=111 ; MOD
 -- pc=98 op=73 a=None b=73 c=80 ; GETGLOBAL
--- pc=99 op=51 a=None b=51 c=60 ; UNKNOWN
+-- pc=99 op=51 a=None b=51 c=60 ; <unknown opcode>
 -- pc=100 op=120 a=None b=120 c=9460 ; LEN
 -- pc=101 op=90 a=None b=90 c=78 ; RETURN
 -- pc=102 op=88 a=None b=88 c=9317 ; UNKNOWN
@@ -624,7 +627,7 @@ end
 -- pc=139 op=27 a=None b=27 c=73 ; DECRYPT_BULK
 -- pc=140 op=70 a=None b=70 c=120 ; CALL
 -- pc=141 op=17 a=None b=17 c=78 ; GETTABLE
--- pc=142 op=51 a=None b=51 c=100 ; UNKNOWN
+-- pc=142 op=51 a=None b=51 c=100 ; <unknown opcode>
 -- pc=143 op=2 a=None b=2 c=11 ; LOADK
 -- pc=144 op=93 a=None b=93 c=121 ; CALL
 -- pc=145 op=41 a=None b=41 c=69 ; UNKNOWN
@@ -896,7 +899,7 @@ end
 -- pc=411 op=79 a=None b=79 c=65 ; UNKNOWN
 -- pc=412 op=5230 a=None b=5230 c=0 ; <unknown opcode>
 -- pc=413 op=46 a=None b=46 c=65 ; UNKNOWN
--- pc=414 op=14 a=None b=14 c=9254 ; UNKNOWN
+-- pc=414 op=14 a=None b=14 c=9254 ; <unknown opcode>
 -- pc=415 op=121 a=None b=121 c=443 ; RETURN
 -- pc=416 op=442 a=None b=442 c=115 ; <unknown opcode>
 -- pc=417 op=112 a=None b=112 c=37 ; UNKNOWN
@@ -944,7 +947,7 @@ end
 -- pc=459 op=486 a=None b=486 c=54 ; <unknown opcode>
 -- pc=460 op=3 a=None b=3 c=75 ; UNKNOWN
 -- pc=461 op=5246 a=None b=5246 c=88 ; <unknown opcode>
--- pc=462 op=14 a=None b=14 c=45 ; UNKNOWN
+-- pc=462 op=14 a=None b=14 c=45 ; <unknown opcode>
 -- pc=463 op=63 a=None b=63 c=9294 ; MOD
 -- pc=464 op=423 a=None b=423 c=116 ; <unknown opcode>
 -- pc=465 op=126 a=None b=126 c=37 ; ADD
@@ -963,7 +966,7 @@ end
 -- pc=478 op=84 a=None b=84 c=34 ; NOT
 -- pc=479 op=552 a=None b=552 c=123 ; <unknown opcode>
 -- pc=480 op=93 a=None b=93 c=16 ; CALL
--- pc=481 op=14 a=None b=14 c=8 ; UNKNOWN
+-- pc=481 op=14 a=None b=14 c=8 ; <unknown opcode>
 -- pc=482 op=229360062 a=None b=229360062 c=20 ; <unknown opcode>
 -- pc=483 op=34 a=None b=34 c=94 ; MUL
 -- pc=484 op=145 a=None b=145 c=85 ; <unknown opcode>
@@ -993,7 +996,7 @@ end
 -- pc=508 op=94 a=None b=94 c=519 ; <unknown opcode>
 -- pc=509 op=17 a=None b=17 c=636 ; GETTABLE
 -- pc=510 op=99 a=None b=99 c=9268 ; REG_ASSIGN_UNKNOWN
--- pc=511 op=14 a=None b=14 c=630 ; UNKNOWN
+-- pc=511 op=14 a=None b=14 c=630 ; <unknown opcode>
 -- pc=512 op=5237 a=None b=5237 c=24 ; <unknown opcode>
 -- pc=513 op=85 a=None b=85 c=56 ; ADD
 -- pc=514 op=5223 a=None b=5223 c=14 ; <unknown opcode>
@@ -1073,7 +1076,7 @@ end
 -- pc=588 op=474 a=None b=474 c=117 ; <unknown opcode>
 -- pc=589 op=3 a=None b=3 c=75 ; UNKNOWN
 -- pc=590 op=45 a=None b=45 c=423 ; GETTABLE
--- pc=591 op=51 a=None b=51 c=576 ; UNKNOWN
+-- pc=591 op=51 a=None b=51 c=576 ; <unknown opcode>
 -- pc=592 op=5225 a=None b=5225 c=23 ; <unknown opcode>
 -- pc=593 op=121 a=None b=121 c=118 ; RETURN
 -- pc=594 op=527 a=None b=527 c=66 ; <unknown opcode>
@@ -1086,7 +1089,7 @@ end
 -- pc=601 op=112 a=None b=112 c=74 ; UNKNOWN
 -- pc=602 op=344 a=None b=344 c=64 ; <unknown opcode>
 -- pc=603 op=694 a=None b=694 c=77 ; <unknown opcode>
--- pc=604 op=14 a=None b=14 c=11 ; UNKNOWN
+-- pc=604 op=14 a=None b=14 c=11 ; <unknown opcode>
 -- pc=605 op=417 a=None b=417 c=48 ; <unknown opcode>
 -- pc=606 op=505 a=None b=505 c=84 ; <unknown opcode>
 -- pc=607 op=104 a=None b=104 c=452 ; <unknown opcode>
@@ -1340,9 +1343,9 @@ end
 -- pc=855 op=101 a=None b=101 c=60 ; UNKNOWN
 -- pc=856 op=7409 a=None b=7409 c=0 ; <unknown opcode>
 -- pc=857 op=127 a=None b=127 c=9266 ; REG_ASSIGN_UNKNOWN
--- pc=858 op=51 a=None b=51 c=882 ; UNKNOWN
+-- pc=858 op=51 a=None b=51 c=882 ; <unknown opcode>
 -- pc=859 op=837 a=None b=837 c=50 ; <unknown opcode>
--- pc=860 op=14 a=None b=14 c=82 ; UNKNOWN
+-- pc=860 op=14 a=None b=14 c=82 ; <unknown opcode>
 -- pc=861 op=5128 a=None b=5128 c=44 ; <unknown opcode>
 -- pc=862 op=103 a=None b=103 c=2 ; COND_JMP
 -- pc=863 op=790 a=None b=790 c=7 ; <unknown opcode>
@@ -1443,7 +1446,7 @@ end
 -- pc=958 op=44 a=None b=44 c=8 ; COND_JMP
 -- pc=959 op=73 a=None b=73 c=36 ; GETGLOBAL
 -- pc=960 op=10 a=None b=10 c=116 ; UNKNOWN
--- pc=961 op=51 a=None b=51 c=83 ; UNKNOWN
+-- pc=961 op=51 a=None b=51 c=83 ; <unknown opcode>
 -- pc=962 op=102 a=None b=102 c=88 ; UNKNOWN
 -- pc=963 op=66 a=None b=66 c=59 ; UNKNOWN
 -- pc=964 op=982 a=None b=982 c=87 ; <unknown opcode>
@@ -1558,7 +1561,7 @@ end
 -- pc=1073 op=8 a=None b=8 c=9220 ; CALL
 -- pc=1074 op=29 a=None b=29 c=1031 ; COND_JMP
 -- pc=1075 op=928 a=None b=928 c=106 ; <unknown opcode>
--- pc=1076 op=14 a=None b=14 c=37 ; UNKNOWN
+-- pc=1076 op=14 a=None b=14 c=37 ; <unknown opcode>
 -- pc=1077 op=99 a=None b=99 c=5 ; REG_ASSIGN_UNKNOWN
 -- pc=1078 op=46 a=None b=46 c=61 ; UNKNOWN
 -- pc=1079 op=1277 a=None b=1277 c=60 ; <unknown opcode>
@@ -1593,7 +1596,7 @@ end
 -- pc=1108 op=84 a=None b=84 c=44 ; NOT
 -- pc=1109 op=113 a=None b=113 c=114 ; REG_ASSIGN_UNKNOWN
 -- pc=1110 op=1080 a=None b=1080 c=28 ; <unknown opcode>
--- pc=1111 op=51 a=None b=51 c=110 ; UNKNOWN
+-- pc=1111 op=51 a=None b=51 c=110 ; <unknown opcode>
 -- pc=1112 op=7080 a=None b=7080 c=112 ; <unknown opcode>
 -- pc=1113 op=112 a=None b=112 c=92 ; UNKNOWN
 -- pc=1114 op=5074 a=None b=5074 c=25 ; <unknown opcode>
@@ -1706,15 +1709,15 @@ end
 -- pc=1221 op=1173 a=None b=1173 c=81 ; <unknown opcode>
 -- pc=1222 op=9 a=None b=9 c=99 ; ADD
 -- pc=1223 op=5222 a=None b=5222 c=26 ; <unknown opcode>
--- pc=1224 op=51 a=None b=51 c=13 ; UNKNOWN
--- pc=1225 op=51 a=None b=51 c=107 ; UNKNOWN
+-- pc=1224 op=51 a=None b=51 c=13 ; <unknown opcode>
+-- pc=1225 op=51 a=None b=51 c=107 ; <unknown opcode>
 -- pc=1226 op=229360116 a=None b=229360116 c=120 ; <unknown opcode>
 -- pc=1227 op=3 a=None b=3 c=78 ; UNKNOWN
 -- pc=1228 op=156 a=None b=156 c=40 ; <unknown opcode>
 -- pc=1229 op=94 a=None b=94 c=9468 ; <unknown opcode>
 -- pc=1230 op=3 a=None b=3 c=1245 ; UNKNOWN
 -- pc=1231 op=25 a=None b=25 c=9276 ; SUB
--- pc=1232 op=14 a=None b=14 c=1224 ; UNKNOWN
+-- pc=1232 op=14 a=None b=14 c=1224 ; <unknown opcode>
 -- pc=1233 op=1251 a=None b=1251 c=18 ; <unknown opcode>
 -- pc=1234 op=1109 a=None b=1109 c=86 ; <unknown opcode>
 -- pc=1235 op=73 a=None b=73 c=1220 ; GETGLOBAL
@@ -1926,7 +1929,7 @@ end
 -- pc=1441 op=48 a=None b=48 c=9271 ; PACK_VARARG
 -- pc=1442 op=67 a=None b=67 c=1534 ; REG_ASSIGN_UNKNOWN
 -- pc=1443 op=5144 a=None b=5144 c=43 ; <unknown opcode>
--- pc=1444 op=51 a=None b=51 c=77 ; UNKNOWN
+-- pc=1444 op=51 a=None b=51 c=77 ; <unknown opcode>
 -- pc=1445 op=1328 a=None b=1328 c=21 ; <unknown opcode>
 -- pc=1446 op=80 a=None b=80 c=55 ; IDIV
 -- pc=1447 op=1414 a=None b=1414 c=97 ; <unknown opcode>
@@ -1983,7 +1986,7 @@ end
 -- pc=1498 op=52 a=None b=52 c=1541 ; UNKNOWN
 -- pc=1499 op=206 a=None b=206 c=91 ; <unknown opcode>
 -- pc=1500 op=36 a=None b=36 c=9400 ; COND_JMP
--- pc=1501 op=14 a=None b=14 c=1532 ; UNKNOWN
+-- pc=1501 op=14 a=None b=14 c=1532 ; <unknown opcode>
 -- pc=1502 op=22 a=None b=22 c=1574 ; UNKNOWN
 -- pc=1503 op=113 a=None b=113 c=1638 ; REG_ASSIGN_UNKNOWN
 -- pc=1504 op=1591 a=None b=1591 c=19 ; <unknown opcode>
@@ -2003,7 +2006,7 @@ end
 -- pc=1518 op=49 a=None b=49 c=9324 ; EQ
 -- pc=1519 op=100 a=None b=100 c=1548 ; UNKNOWN
 -- pc=1520 op=58 a=None b=58 c=7 ; JMP_DYNAMIC
--- pc=1521 op=14 a=None b=14 c=41 ; UNKNOWN
+-- pc=1521 op=14 a=None b=14 c=41 ; <unknown opcode>
 -- pc=1522 op=111 a=None b=111 c=127 ; REG_ASSIGN_UNKNOWN
 -- pc=1523 op=111 a=None b=111 c=125 ; REG_ASSIGN_UNKNOWN
 -- pc=1524 op=31 a=None b=31 c=30 ; UNKNOWN
@@ -2255,7 +2258,7 @@ end
 -- pc=1770 op=249 a=None b=249 c=47 ; <unknown opcode>
 -- pc=1771 op=2057 a=None b=2057 c=18 ; <unknown opcode>
 -- pc=1772 op=5 a=None b=5 c=9372 ; UNKNOWN
--- pc=1773 op=14 a=None b=14 c=1781 ; UNKNOWN
+-- pc=1773 op=14 a=None b=14 c=1781 ; <unknown opcode>
 -- pc=1774 op=5124 a=None b=5124 c=52 ; <unknown opcode>
 -- pc=1775 op=83 a=None b=83 c=39 ; COND_JMP
 -- pc=1776 op=121 a=None b=121 c=80 ; RETURN
@@ -2264,8 +2267,8 @@ end
 -- pc=1779 op=11 a=None b=11 c=9428 ; NOT
 -- pc=1780 op=123 a=None b=123 c=2084 ; UNKNOWN
 -- pc=1781 op=2167 a=None b=2167 c=124 ; <unknown opcode>
--- pc=1782 op=51 a=None b=51 c=32 ; UNKNOWN
--- pc=1783 op=51 a=None b=51 c=9310 ; UNKNOWN
+-- pc=1782 op=51 a=None b=51 c=32 ; <unknown opcode>
+-- pc=1783 op=51 a=None b=51 c=9310 ; <unknown opcode>
 -- pc=1784 op=99 a=None b=99 c=1908 ; REG_ASSIGN_UNKNOWN
 -- pc=1785 op=49 a=None b=49 c=71 ; EQ
 -- pc=1786 op=225 a=None b=225 c=77 ; <unknown opcode>
@@ -2311,7 +2314,7 @@ end
 -- pc=1826 op=53 a=None b=53 c=86 ; REG_ASSIGN_UNKNOWN
 -- pc=1827 op=22 a=None b=22 c=54 ; UNKNOWN
 -- pc=1828 op=84 a=None b=84 c=9406 ; NOT
--- pc=1829 op=51 a=None b=51 c=1827 ; UNKNOWN
+-- pc=1829 op=51 a=None b=51 c=1827 ; <unknown opcode>
 -- pc=1830 op=1827 a=None b=1827 c=21 ; <unknown opcode>
 -- pc=1831 op=84 a=None b=84 c=69 ; NOT
 -- pc=1832 op=2 a=None b=2 c=86 ; LOADK
@@ -2347,7 +2350,7 @@ end
 -- pc=1862 op=61 a=None b=61 c=90 ; UNKNOWN
 -- pc=1863 op=74 a=None b=74 c=188 ; REG_ASSIGN_UNKNOWN
 -- pc=1864 op=1813 a=None b=1813 c=28 ; <unknown opcode>
--- pc=1865 op=14 a=None b=14 c=91 ; UNKNOWN
+-- pc=1865 op=14 a=None b=14 c=91 ; <unknown opcode>
 -- pc=1866 op=106 a=None b=106 c=117 ; CALL
 -- pc=1867 op=98 a=None b=98 c=8 ; GETTABLE
 -- pc=1868 op=74 a=None b=74 c=38 ; REG_ASSIGN_UNKNOWN
@@ -2622,7 +2625,7 @@ end
 -- pc=2137 op=3 a=None b=3 c=2269 ; UNKNOWN
 -- pc=2138 op=5 a=None b=5 c=2159 ; UNKNOWN
 -- pc=2139 op=1733 a=None b=1733 c=56 ; <unknown opcode>
--- pc=2140 op=51 a=None b=51 c=6 ; UNKNOWN
+-- pc=2140 op=51 a=None b=51 c=6 ; <unknown opcode>
 -- pc=2141 op=2010 a=None b=2010 c=124 ; <unknown opcode>
 -- pc=2142 op=28 a=None b=28 c=39 ; DECRYPT_BULK
 -- pc=2143 op=5151 a=None b=5151 c=13 ; <unknown opcode>
@@ -2824,7 +2827,7 @@ end
 -- pc=2339 op=76 a=None b=76 c=39 ; UNKNOWN
 -- pc=2340 op=192 a=None b=192 c=63 ; <unknown opcode>
 -- pc=2341 op=2912 a=None b=2912 c=102 ; <unknown opcode>
--- pc=2342 op=51 a=None b=51 c=9399 ; UNKNOWN
+-- pc=2342 op=51 a=None b=51 c=9399 ; <unknown opcode>
 -- pc=2343 op=55 a=None b=55 c=229 ; ADD
 -- pc=2344 op=8 a=None b=8 c=7375 ; CALL
 -- pc=2345 op=11 a=None b=11 c=158 ; NOT
@@ -2866,7 +2869,7 @@ end
 -- pc=2381 op=415991289 a=None b=415991289 c=121 ; <unknown opcode>
 -- pc=2382 op=19 a=None b=19 c=93 ; UNKNOWN
 -- pc=2383 op=31 a=None b=31 c=16 ; UNKNOWN
--- pc=2384 op=14 a=None b=14 c=97 ; UNKNOWN
+-- pc=2384 op=14 a=None b=14 c=97 ; <unknown opcode>
 -- pc=2385 op=117 a=None b=117 c=84 ; LE
 -- pc=2386 op=2338 a=None b=2338 c=21 ; <unknown opcode>
 -- pc=2387 op=113 a=None b=113 c=87 ; REG_ASSIGN_UNKNOWN
@@ -2983,7 +2986,7 @@ end
 -- pc=2498 op=2481 a=None b=2481 c=41 ; <unknown opcode>
 -- pc=2499 op=104 a=None b=104 c=78 ; <unknown opcode>
 -- pc=2500 op=54 a=None b=54 c=22 ; UNKNOWN
--- pc=2501 op=51 a=None b=51 c=17 ; UNKNOWN
+-- pc=2501 op=51 a=None b=51 c=17 ; <unknown opcode>
 -- pc=2502 op=81 a=None b=81 c=56 ; RETURN
 -- pc=2503 op=72 a=None b=72 c=70 ; GETTABLE
 -- pc=2504 op=124 a=None b=124 c=578 ; UNKNOWN
@@ -3257,7 +3260,7 @@ end
 -- pc=2772 op=112 a=None b=112 c=36 ; UNKNOWN
 -- pc=2773 op=7384 a=None b=7384 c=2 ; <unknown opcode>
 -- pc=2774 op=1581 a=None b=1581 c=61 ; <unknown opcode>
--- pc=2775 op=14 a=None b=14 c=103 ; UNKNOWN
+-- pc=2775 op=14 a=None b=14 c=103 ; <unknown opcode>
 -- pc=2776 op=5205 a=None b=5205 c=101 ; <unknown opcode>
 -- pc=2777 op=29 a=None b=29 c=93 ; COND_JMP
 -- pc=2778 op=15 a=None b=15 c=2755 ; LOADK
@@ -3271,7 +3274,7 @@ end
 -- pc=2786 op=2717 a=None b=2717 c=104 ; <unknown opcode>
 -- pc=2787 op=72 a=None b=72 c=112 ; GETTABLE
 -- pc=2788 op=2743 a=None b=2743 c=117 ; <unknown opcode>
--- pc=2789 op=51 a=None b=51 c=107 ; UNKNOWN
+-- pc=2789 op=51 a=None b=51 c=107 ; <unknown opcode>
 -- pc=2790 op=2715 a=None b=2715 c=103 ; <unknown opcode>
 -- pc=2791 op=206 a=None b=206 c=118 ; <unknown opcode>
 -- pc=2792 op=212 a=None b=212 c=122 ; <unknown opcode>
@@ -3300,7 +3303,7 @@ end
 -- pc=2815 op=22 a=None b=22 c=164 ; UNKNOWN
 -- pc=2816 op=23973 a=None b=23973 c=139 ; <unknown opcode>
 -- pc=2817 op=24 a=None b=24 c=218 ; UNKNOWN
--- pc=2818 op=14 a=None b=14 c=178 ; UNKNOWN
+-- pc=2818 op=14 a=None b=14 c=178 ; <unknown opcode>
 -- pc=2819 op=185 a=None b=185 c=22 ; <unknown opcode>
 -- pc=2820 op=64 a=None b=64 c=5 ; UNKNOWN
 -- pc=2821 op=11 a=None b=11 c=9278 ; NOT
@@ -3560,7 +3563,7 @@ end
 -- pc=3075 op=2839 a=None b=2839 c=77 ; <unknown opcode>
 -- pc=3076 op=40 a=None b=40 c=86 ; SUB
 -- pc=3077 op=2953 a=None b=2953 c=62 ; <unknown opcode>
--- pc=3078 op=51 a=None b=51 c=116 ; UNKNOWN
+-- pc=3078 op=51 a=None b=51 c=116 ; <unknown opcode>
 -- pc=3079 op=91 a=None b=91 c=74 ; REG_ASSIGN_UNKNOWN
 -- pc=3080 op=137 a=None b=137 c=17 ; MOVE
 -- pc=3081 op=6 a=None b=6 c=9393 ; MUL
@@ -3592,7 +3595,7 @@ end
 -- pc=3107 op=218 a=None b=218 c=7 ; <unknown opcode>
 -- pc=3108 op=3324 a=None b=3324 c=3 ; <unknown opcode>
 -- pc=3109 op=61 a=None b=61 c=177 ; UNKNOWN
--- pc=3110 op=51 a=None b=51 c=114 ; UNKNOWN
+-- pc=3110 op=51 a=None b=51 c=114 ; <unknown opcode>
 -- pc=3111 op=3111 a=None b=3111 c=37 ; <unknown opcode>
 -- pc=3112 op=65 a=None b=65 c=99 ; UNKNOWN
 -- pc=3113 op=52 a=None b=52 c=38 ; UNKNOWN
@@ -3690,7 +3693,7 @@ end
 -- pc=3205 op=3176 a=None b=3176 c=122 ; <unknown opcode>
 -- pc=3206 op=20 a=None b=20 c=53 ; ADD
 -- pc=3207 op=3176 a=None b=3176 c=45 ; <unknown opcode>
--- pc=3208 op=51 a=None b=51 c=37 ; UNKNOWN
+-- pc=3208 op=51 a=None b=51 c=37 ; <unknown opcode>
 -- pc=3209 op=56 a=None b=56 c=72 ; DECRYPT_BULK
 -- pc=3210 op=3172 a=None b=3172 c=3 ; <unknown opcode>
 -- pc=3211 op=17 a=None b=17 c=9386 ; GETTABLE
@@ -3799,7 +3802,7 @@ end
 -- pc=3314 op=75 a=None b=75 c=59 ; MOD
 -- pc=3315 op=22 a=None b=22 c=20 ; UNKNOWN
 -- pc=3316 op=3455 a=None b=3455 c=96 ; <unknown opcode>
--- pc=3317 op=51 a=None b=51 c=10 ; UNKNOWN
+-- pc=3317 op=51 a=None b=51 c=10 ; <unknown opcode>
 -- pc=3318 op=7 a=None b=7 c=56 ; REG_ASSIGN_UNKNOWN
 -- pc=3319 op=60 a=None b=60 c=92 ; UNKNOWN
 -- pc=3320 op=17 a=None b=17 c=127 ; GETTABLE
@@ -3835,7 +3838,7 @@ end
 -- pc=3350 op=117 a=None b=117 c=24 ; LE
 -- pc=3351 op=8 a=None b=8 c=101 ; CALL
 -- pc=3352 op=44 a=None b=44 c=83 ; COND_JMP
--- pc=3353 op=14 a=None b=14 c=3256 ; UNKNOWN
+-- pc=3353 op=14 a=None b=14 c=3256 ; <unknown opcode>
 -- pc=3354 op=3285 a=None b=3285 c=8 ; <unknown opcode>
 -- pc=3355 op=61 a=None b=61 c=53 ; UNKNOWN
 -- pc=3356 op=96 a=None b=96 c=3364 ; UNKNOWN
@@ -3904,7 +3907,7 @@ end
 -- pc=3419 op=7412 a=None b=7412 c=72 ; <unknown opcode>
 -- pc=3420 op=3376 a=None b=3376 c=95 ; <unknown opcode>
 -- pc=3421 op=4 a=None b=4 c=9279 ; COND_JMP
--- pc=3422 op=14 a=None b=14 c=3416 ; UNKNOWN
+-- pc=3422 op=14 a=None b=14 c=3416 ; <unknown opcode>
 -- pc=3423 op=121 a=None b=121 c=75 ; RETURN
 -- pc=3424 op=104 a=None b=104 c=9407 ; <unknown opcode>
 -- pc=3425 op=119 a=None b=119 c=3336 ; JMP
@@ -3918,7 +3921,7 @@ end
 -- pc=3433 op=28 a=None b=28 c=9278 ; DECRYPT_BULK
 -- pc=3434 op=21 a=None b=21 c=3405 ; NOT
 -- pc=3435 op=1 a=None b=1 c=9272 ; JMP_DYNAMIC
--- pc=3436 op=51 a=None b=51 c=3330 ; UNKNOWN
+-- pc=3436 op=51 a=None b=51 c=3330 ; <unknown opcode>
 -- pc=3437 op=3411 a=None b=3411 c=83 ; <unknown opcode>
 -- pc=3438 op=3372 a=None b=3372 c=77 ; <unknown opcode>
 -- pc=3439 op=56 a=None b=56 c=89 ; DECRYPT_BULK
@@ -4559,7 +4562,7 @@ end
 -- pc=4074 op=44 a=None b=44 c=32 ; COND_JMP
 -- pc=4075 op=68 a=None b=68 c=536870823 ; REG_ASSIGN_UNKNOWN
 -- pc=4076 op=4123 a=None b=4123 c=83 ; <unknown opcode>
--- pc=4077 op=51 a=None b=51 c=107 ; UNKNOWN
+-- pc=4077 op=51 a=None b=51 c=107 ; <unknown opcode>
 -- pc=4078 op=4010 a=None b=4010 c=73 ; <unknown opcode>
 -- pc=4079 op=102 a=None b=102 c=105 ; UNKNOWN
 -- pc=4080 op=73 a=None b=73 c=60 ; GETGLOBAL
@@ -4758,7 +4761,7 @@ end
 -- pc=4273 op=20 a=None b=20 c=66 ; ADD
 -- pc=4274 op=68 a=None b=68 c=52 ; REG_ASSIGN_UNKNOWN
 -- pc=4275 op=115 a=None b=115 c=5 ; UNKNOWN
--- pc=4276 op=14 a=None b=14 c=9366 ; UNKNOWN
+-- pc=4276 op=14 a=None b=14 c=9366 ; <unknown opcode>
 -- pc=4277 op=20 a=None b=20 c=4444 ; ADD
 -- pc=4278 op=4121 a=None b=4121 c=11 ; <unknown opcode>
 -- pc=4279 op=33 a=None b=33 c=78 ; MOD
@@ -4846,7 +4849,7 @@ end
 -- pc=4361 op=29 a=None b=29 c=59 ; COND_JMP
 -- pc=4362 op=4245 a=None b=4245 c=37 ; <unknown opcode>
 -- pc=4363 op=54 a=None b=54 c=9314 ; UNKNOWN
--- pc=4364 op=51 a=None b=51 c=4385 ; UNKNOWN
+-- pc=4364 op=51 a=None b=51 c=4385 ; <unknown opcode>
 -- pc=4365 op=4439 a=None b=4439 c=122 ; <unknown opcode>
 -- pc=4366 op=112 a=None b=112 c=4 ; UNKNOWN
 -- pc=4367 op=4160 a=None b=4160 c=91 ; <unknown opcode>
@@ -5032,13 +5035,13 @@ end
 -- pc=4547 op=77 a=None b=77 c=43 ; UNKNOWN
 -- pc=4548 op=270 a=None b=270 c=30 ; <unknown opcode>
 -- pc=4549 op=41 a=None b=41 c=91 ; UNKNOWN
--- pc=4550 op=14 a=None b=14 c=9390 ; UNKNOWN
+-- pc=4550 op=14 a=None b=14 c=9390 ; <unknown opcode>
 -- pc=4551 op=34 a=None b=34 c=4584 ; MUL
 -- pc=4552 op=4576 a=None b=4576 c=115 ; <unknown opcode>
 -- pc=4553 op=59 a=None b=59 c=126 ; DECRYPT_BULK
 -- pc=4554 op=4 a=None b=4 c=104 ; COND_JMP
 -- pc=4555 op=95 a=None b=95 c=68 ; UNKNOWN
--- pc=4556 op=14 a=None b=14 c=76 ; UNKNOWN
+-- pc=4556 op=14 a=None b=14 c=76 ; <unknown opcode>
 -- pc=4557 op=4354 a=None b=4354 c=70 ; <unknown opcode>
 -- pc=4558 op=84 a=None b=84 c=85 ; NOT
 -- pc=4559 op=4550 a=None b=4550 c=87 ; <unknown opcode>
@@ -5049,7 +5052,7 @@ end
 -- pc=4564 op=49 a=None b=49 c=4820 ; EQ
 -- pc=4565 op=40 a=None b=40 c=4576 ; SUB
 -- pc=4566 op=4707 a=None b=4707 c=61 ; <unknown opcode>
--- pc=4567 op=51 a=None b=51 c=102 ; UNKNOWN
+-- pc=4567 op=51 a=None b=51 c=102 ; <unknown opcode>
 -- pc=4568 op=96 a=None b=96 c=411690661 ; UNKNOWN
 -- pc=4569 op=4450 a=None b=4450 c=26 ; <unknown opcode>
 -- pc=4570 op=100 a=None b=100 c=4430 ; UNKNOWN
@@ -5144,7 +5147,7 @@ end
 -- pc=4659 op=4696 a=None b=4696 c=47 ; <unknown opcode>
 -- pc=4660 op=61 a=None b=61 c=114 ; UNKNOWN
 -- pc=4661 op=66 a=None b=66 c=127 ; UNKNOWN
--- pc=4662 op=51 a=None b=51 c=89 ; UNKNOWN
+-- pc=4662 op=51 a=None b=51 c=89 ; <unknown opcode>
 -- pc=4663 op=28 a=None b=28 c=64 ; DECRYPT_BULK
 -- pc=4664 op=55 a=None b=55 c=92 ; ADD
 -- pc=4665 op=54 a=None b=54 c=127 ; UNKNOWN
@@ -5209,7 +5212,7 @@ end
 -- pc=4724 op=38 a=None b=38 c=14 ; UNKNOWN
 -- pc=4725 op=4634 a=None b=4634 c=112 ; <unknown opcode>
 -- pc=4726 op=35 a=None b=35 c=6 ; RETURN
--- pc=4727 op=14 a=None b=14 c=85 ; UNKNOWN
+-- pc=4727 op=14 a=None b=14 c=85 ; <unknown opcode>
 -- pc=4728 op=45 a=None b=45 c=114 ; GETTABLE
 -- pc=4729 op=56 a=None b=56 c=47 ; DECRYPT_BULK
 -- pc=4730 op=85 a=None b=85 c=78 ; ADD
@@ -5343,7 +5346,7 @@ end
 -- pc=4858 op=4918 a=None b=4918 c=9 ; <unknown opcode>
 -- pc=4859 op=67 a=None b=67 c=7 ; REG_ASSIGN_UNKNOWN
 -- pc=4860 op=4806 a=None b=4806 c=79 ; <unknown opcode>
--- pc=4861 op=51 a=None b=51 c=116 ; UNKNOWN
+-- pc=4861 op=51 a=None b=51 c=116 ; <unknown opcode>
 -- pc=4862 op=197 a=None b=197 c=56 ; <unknown opcode>
 -- pc=4863 op=68 a=None b=68 c=9416 ; REG_ASSIGN_UNKNOWN
 -- pc=4864 op=15 a=None b=15 c=4809 ; LOADK
@@ -5352,7 +5355,7 @@ end
 -- pc=4867 op=5126 a=None b=5126 c=56 ; <unknown opcode>
 -- pc=4868 op=102 a=None b=102 c=112 ; UNKNOWN
 -- pc=4869 op=33 a=None b=33 c=62 ; MOD
--- pc=4870 op=14 a=None b=14 c=55 ; UNKNOWN
+-- pc=4870 op=14 a=None b=14 c=55 ; <unknown opcode>
 -- pc=4871 op=11 a=None b=11 c=120 ; NOT
 -- pc=4872 op=4880 a=None b=4880 c=123 ; <unknown opcode>
 -- pc=4873 op=4217 a=None b=4217 c=79 ; <unknown opcode>
@@ -5420,7 +5423,7 @@ end
 -- pc=4935 op=35 a=None b=35 c=4124 ; RETURN
 -- pc=4936 op=4918 a=None b=4918 c=99 ; <unknown opcode>
 -- pc=4937 op=64 a=None b=64 c=9329 ; UNKNOWN
--- pc=4938 op=51 a=None b=51 c=4945 ; UNKNOWN
+-- pc=4938 op=51 a=None b=51 c=4945 ; <unknown opcode>
 -- pc=4939 op=3806 a=None b=3806 c=307 ; <unknown opcode>
 -- pc=4940 op=80 a=None b=80 c=4212 ; IDIV
 -- pc=4941 op=30 a=None b=30 c=4907 ; COND_JMP
@@ -5442,7 +5445,7 @@ end
 -- pc=4957 op=3816 a=None b=3816 c=8 ; <unknown opcode>
 -- pc=4958 op=101 a=None b=101 c=13 ; UNKNOWN
 -- pc=4959 op=49 a=None b=49 c=1777 ; EQ
--- pc=4960 op=51 a=None b=51 c=7122 ; UNKNOWN
+-- pc=4960 op=51 a=None b=51 c=7122 ; <unknown opcode>
 -- pc=4961 op=9613 a=None b=9613 c=161 ; <unknown opcode>
 -- pc=4962 op=1 a=None b=1 c=9624 ; JMP_DYNAMIC
 -- pc=4963 op=62 a=None b=62 c=3251 ; PACK_VARARG
@@ -5563,7 +5566,7 @@ end
 -- pc=5078 op=37 a=None b=37 c=147 ; UNKNOWN
 -- pc=5079 op=78 a=None b=78 c=252 ; REG_ASSIGN_UNKNOWN
 -- pc=5080 op=224479783 a=None b=224479783 c=79 ; <unknown opcode>
--- pc=5081 op=51 a=None b=51 c=173 ; UNKNOWN
+-- pc=5081 op=51 a=None b=51 c=173 ; <unknown opcode>
 -- pc=5082 op=145667583 a=None b=145667583 c=19 ; <unknown opcode>
 -- pc=5083 op=68 a=None b=68 c=255 ; REG_ASSIGN_UNKNOWN
 -- pc=5084 op=8 a=None b=8 c=206 ; CALL
@@ -5708,7 +5711,7 @@ end
 -- pc=5223 op=379 a=None b=379 c=93 ; <unknown opcode>
 -- pc=5224 op=71 a=None b=71 c=93 ; UNKNOWN
 -- pc=5225 op=26 a=None b=26 c=9364 ; UNKNOWN
--- pc=5226 op=14 a=None b=14 c=5165 ; UNKNOWN
+-- pc=5226 op=14 a=None b=14 c=5165 ; <unknown opcode>
 -- pc=5227 op=6587 a=None b=6587 c=41 ; <unknown opcode>
 -- pc=5228 op=2 a=None b=2 c=15 ; LOADK
 -- pc=5229 op=5193 a=None b=5193 c=52 ; <unknown opcode>
@@ -6034,7 +6037,7 @@ end
 -- pc=5549 op=5614 a=None b=5614 c=20 ; <unknown opcode>
 -- pc=5550 op=108 a=None b=108 c=45 ; REG_ASSIGN_UNKNOWN
 -- pc=5551 op=5513 a=None b=5513 c=12 ; <unknown opcode>
--- pc=5552 op=14 a=None b=14 c=91 ; UNKNOWN
+-- pc=5552 op=14 a=None b=14 c=91 ; <unknown opcode>
 -- pc=5553 op=5210 a=None b=5210 c=14 ; <unknown opcode>
 -- pc=5554 op=3 a=None b=3 c=71 ; UNKNOWN
 -- pc=5555 op=49 a=None b=49 c=54 ; EQ
@@ -6045,7 +6048,7 @@ end
 -- pc=5560 op=5610 a=None b=5610 c=56 ; <unknown opcode>
 -- pc=5561 op=54 a=None b=54 c=40 ; UNKNOWN
 -- pc=5562 op=33 a=None b=33 c=5578 ; MOD
--- pc=5563 op=51 a=None b=51 c=5513 ; UNKNOWN
+-- pc=5563 op=51 a=None b=51 c=5513 ; <unknown opcode>
 -- pc=5564 op=71 a=None b=71 c=12 ; UNKNOWN
 -- pc=5565 op=229360009 a=None b=229360009 c=66 ; <unknown opcode>
 -- pc=5566 op=113 a=None b=113 c=34 ; REG_ASSIGN_UNKNOWN
@@ -6140,7 +6143,7 @@ end
 -- pc=5655 op=6521 a=None b=6521 c=14 ; <unknown opcode>
 -- pc=5656 op=93 a=None b=93 c=125 ; CALL
 -- pc=5657 op=5497 a=None b=5497 c=100 ; <unknown opcode>
--- pc=5658 op=51 a=None b=51 c=80 ; UNKNOWN
+-- pc=5658 op=51 a=None b=51 c=80 ; <unknown opcode>
 -- pc=5659 op=19 a=None b=19 c=6219 ; UNKNOWN
 -- pc=5660 op=34 a=None b=34 c=6572 ; MUL
 -- pc=5661 op=5666 a=None b=5666 c=112 ; <unknown opcode>
@@ -6158,7 +6161,7 @@ end
 -- pc=5673 op=5650 a=None b=5650 c=49 ; <unknown opcode>
 -- pc=5674 op=72 a=None b=72 c=124 ; GETTABLE
 -- pc=5675 op=5 a=None b=5 c=26 ; UNKNOWN
--- pc=5676 op=51 a=None b=51 c=9350 ; UNKNOWN
+-- pc=5676 op=51 a=None b=51 c=9350 ; <unknown opcode>
 -- pc=5677 op=5682 a=None b=5682 c=98 ; <unknown opcode>
 -- pc=5678 op=89 a=None b=89 c=119 ; REG_ASSIGN_UNKNOWN
 -- pc=5679 op=93 a=None b=93 c=53 ; CALL
@@ -6242,7 +6245,7 @@ end
 -- pc=5757 op=4 a=None b=4 c=106 ; COND_JMP
 -- pc=5758 op=649 a=None b=649 c=118 ; <unknown opcode>
 -- pc=5759 op=61 a=None b=61 c=127 ; UNKNOWN
--- pc=5760 op=51 a=None b=51 c=35 ; UNKNOWN
+-- pc=5760 op=51 a=None b=51 c=35 ; <unknown opcode>
 -- pc=5761 op=128 a=None b=128 c=117 ; SUB
 -- pc=5762 op=5758 a=None b=5758 c=126 ; <unknown opcode>
 -- pc=5763 op=0 a=None b=0 c=43 ; UNM
@@ -6351,7 +6354,7 @@ end
 -- pc=5866 op=18 a=None b=18 c=125 ; ADD
 -- pc=5867 op=5825 a=None b=5825 c=86 ; <unknown opcode>
 -- pc=5868 op=105 a=None b=105 c=70 ; REG_ASSIGN_UNKNOWN
--- pc=5869 op=14 a=None b=14 c=9245 ; UNKNOWN
+-- pc=5869 op=14 a=None b=14 c=9245 ; <unknown opcode>
 -- pc=5870 op=61 a=None b=61 c=5824 ; UNKNOWN
 -- pc=5871 op=158 a=None b=158 c=82 ; <unknown opcode>
 -- pc=5872 op=35 a=None b=35 c=9441 ; RETURN
@@ -6359,7 +6362,7 @@ end
 -- pc=5874 op=5224 a=None b=5224 c=10 ; <unknown opcode>
 -- pc=5875 op=96 a=None b=96 c=103 ; UNKNOWN
 -- pc=5876 op=156 a=None b=156 c=118 ; <unknown opcode>
--- pc=5877 op=14 a=None b=14 c=43 ; UNKNOWN
+-- pc=5877 op=14 a=None b=14 c=43 ; <unknown opcode>
 -- pc=5878 op=85 a=None b=85 c=5829 ; ADD
 -- pc=5879 op=6 a=None b=6 c=9392 ; MUL
 -- pc=5880 op=92 a=None b=92 c=5776 ; GETTABLE
@@ -6521,7 +6524,7 @@ end
 -- pc=6036 op=12 a=None b=12 c=49 ; UNKNOWN
 -- pc=6037 op=112 a=None b=112 c=91 ; UNKNOWN
 -- pc=6038 op=65 a=None b=65 c=7 ; UNKNOWN
--- pc=6039 op=14 a=None b=14 c=21 ; UNKNOWN
+-- pc=6039 op=14 a=None b=14 c=21 ; <unknown opcode>
 -- pc=6040 op=96 a=None b=96 c=19 ; UNKNOWN
 -- pc=6041 op=5976 a=None b=5976 c=54 ; <unknown opcode>
 -- pc=6042 op=6056 a=None b=6056 c=37 ; <unknown opcode>
@@ -6589,7 +6592,7 @@ end
 -- pc=6104 op=31 a=None b=31 c=59 ; UNKNOWN
 -- pc=6105 op=29 a=None b=29 c=73 ; COND_JMP
 -- pc=6106 op=100 a=None b=100 c=74 ; UNKNOWN
--- pc=6107 op=14 a=None b=14 c=95 ; UNKNOWN
+-- pc=6107 op=14 a=None b=14 c=95 ; <unknown opcode>
 -- pc=6108 op=836 a=None b=836 c=1381 ; <unknown opcode>
 -- pc=6109 op=36 a=None b=36 c=35 ; COND_JMP
 -- pc=6110 op=44 a=None b=44 c=87 ; COND_JMP
@@ -7011,7 +7014,7 @@ end
 -- pc=6526 op=6183 a=None b=6183 c=57 ; <unknown opcode>
 -- pc=6527 op=116 a=None b=116 c=26 ; UNKNOWN
 -- pc=6528 op=5228 a=None b=5228 c=24 ; <unknown opcode>
--- pc=6529 op=51 a=None b=51 c=53 ; UNKNOWN
+-- pc=6529 op=51 a=None b=51 c=53 ; <unknown opcode>
 -- pc=6530 op=5145 a=None b=5145 c=110 ; <unknown opcode>
 -- pc=6531 op=42 a=None b=42 c=0 ; EQ
 -- pc=6532 op=10 a=None b=10 c=19 ; UNKNOWN
@@ -7094,7 +7097,7 @@ end
 -- pc=6609 op=86 a=None b=86 c=78 ; COND_JMP
 -- pc=6610 op=36 a=None b=36 c=16 ; COND_JMP
 -- pc=6611 op=81 a=None b=81 c=84 ; RETURN
--- pc=6612 op=14 a=None b=14 c=107 ; UNKNOWN
+-- pc=6612 op=14 a=None b=14 c=107 ; <unknown opcode>
 -- pc=6613 op=100 a=None b=100 c=89 ; UNKNOWN
 -- pc=6614 op=6533 a=None b=6533 c=28 ; <unknown opcode>
 -- pc=6615 op=117 a=None b=117 c=67 ; LE
@@ -7109,7 +7112,7 @@ end
 -- pc=6624 op=53 a=None b=53 c=9259 ; REG_ASSIGN_UNKNOWN
 -- pc=6625 op=108 a=None b=108 c=6621 ; REG_ASSIGN_UNKNOWN
 -- pc=6626 op=6625 a=None b=6625 c=32 ; <unknown opcode>
--- pc=6627 op=14 a=None b=14 c=122 ; UNKNOWN
+-- pc=6627 op=14 a=None b=14 c=122 ; <unknown opcode>
 -- pc=6628 op=244 a=None b=244 c=38 ; <unknown opcode>
 -- pc=6629 op=208 a=None b=208 c=51 ; <unknown opcode>
 -- pc=6630 op=71 a=None b=71 c=126 ; UNKNOWN
@@ -7185,7 +7188,7 @@ end
 -- pc=6700 op=220 a=None b=220 c=72 ; <unknown opcode>
 -- pc=6701 op=143 a=None b=143 c=23 ; <unknown opcode>
 -- pc=6702 op=6659 a=None b=6659 c=83 ; <unknown opcode>
--- pc=6703 op=14 a=None b=14 c=9446 ; UNKNOWN
+-- pc=6703 op=14 a=None b=14 c=9446 ; <unknown opcode>
 -- pc=6704 op=108 a=None b=108 c=6700 ; REG_ASSIGN_UNKNOWN
 -- pc=6705 op=6693 a=None b=6693 c=127 ; <unknown opcode>
 -- pc=6706 op=35 a=None b=35 c=112 ; RETURN
@@ -7272,7 +7275,7 @@ end
 -- pc=6787 op=6666 a=None b=6666 c=118 ; <unknown opcode>
 -- pc=6788 op=53 a=None b=53 c=25 ; REG_ASSIGN_UNKNOWN
 -- pc=6789 op=378 a=None b=378 c=351 ; <unknown opcode>
--- pc=6790 op=14 a=None b=14 c=229 ; UNKNOWN
+-- pc=6790 op=14 a=None b=14 c=229 ; <unknown opcode>
 -- pc=6791 op=1 a=None b=1 c=3 ; JMP_DYNAMIC
 -- pc=6792 op=105 a=None b=105 c=104 ; REG_ASSIGN_UNKNOWN
 -- pc=6793 op=123 a=None b=123 c=44 ; UNKNOWN
@@ -7396,7 +7399,7 @@ end
 -- pc=6911 op=25 a=None b=25 c=5120 ; SUB
 -- pc=6912 op=9115 a=None b=9115 c=79 ; <unknown opcode>
 -- pc=6913 op=1 a=None b=1 c=0 ; JMP_DYNAMIC
--- pc=6914 op=51 a=None b=51 c=9283 ; UNKNOWN
+-- pc=6914 op=51 a=None b=51 c=9283 ; <unknown opcode>
 -- pc=6915 op=87 a=None b=87 c=7028 ; COND_JMP
 -- pc=6916 op=45 a=None b=45 c=1 ; GETTABLE
 -- pc=6917 op=49 a=None b=49 c=71 ; EQ
@@ -7442,7 +7445,7 @@ end
 -- pc=6957 op=40 a=None b=40 c=9289 ; SUB
 -- pc=6958 op=76 a=None b=76 c=198 ; UNKNOWN
 -- pc=6959 op=5 a=None b=5 c=83 ; UNKNOWN
--- pc=6960 op=14 a=None b=14 c=12 ; UNKNOWN
+-- pc=6960 op=14 a=None b=14 c=12 ; <unknown opcode>
 -- pc=6961 op=22 a=None b=22 c=64 ; UNKNOWN
 -- pc=6962 op=127 a=None b=127 c=47 ; REG_ASSIGN_UNKNOWN
 -- pc=6963 op=52 a=None b=52 c=86 ; UNKNOWN
@@ -7502,7 +7505,7 @@ end
 -- pc=7017 op=16 a=None b=16 c=58 ; UNKNOWN
 -- pc=7018 op=1458 a=None b=1458 c=21 ; <unknown opcode>
 -- pc=7019 op=62 a=None b=62 c=9229 ; PACK_VARARG
--- pc=7020 op=14 a=None b=14 c=3381 ; UNKNOWN
+-- pc=7020 op=14 a=None b=14 c=3381 ; <unknown opcode>
 -- pc=7021 op=82 a=None b=82 c=280022561 ; CALL
 -- pc=7022 op=1121 a=None b=1121 c=99 ; <unknown opcode>
 -- pc=7023 op=7357 a=None b=7357 c=4 ; <unknown opcode>
@@ -7554,7 +7557,7 @@ end
 -- pc=7069 op=54 a=None b=54 c=69 ; UNKNOWN
 -- pc=7070 op=54 a=None b=54 c=78 ; UNKNOWN
 -- pc=7071 op=44 a=None b=44 c=9406 ; COND_JMP
--- pc=7072 op=51 a=None b=51 c=3804 ; UNKNOWN
+-- pc=7072 op=51 a=None b=51 c=3804 ; <unknown opcode>
 -- pc=7073 op=121 a=None b=121 c=2854 ; RETURN
 -- pc=7074 op=127 a=None b=127 c=7701 ; REG_ASSIGN_UNKNOWN
 -- pc=7075 op=119 a=None b=119 c=74 ; JMP
@@ -7568,7 +7571,7 @@ end
 -- pc=7083 op=22 a=None b=22 c=67 ; UNKNOWN
 -- pc=7084 op=21 a=None b=21 c=29 ; NOT
 -- pc=7085 op=6918 a=None b=6918 c=31 ; <unknown opcode>
--- pc=7086 op=14 a=None b=14 c=123 ; UNKNOWN
+-- pc=7086 op=14 a=None b=14 c=123 ; <unknown opcode>
 -- pc=7087 op=30 a=None b=30 c=49 ; COND_JMP
 -- pc=7088 op=87 a=None b=87 c=9251 ; COND_JMP
 -- pc=7089 op=99 a=None b=99 c=7115 ; REG_ASSIGN_UNKNOWN
@@ -7602,7 +7605,7 @@ end
 -- pc=7117 op=5206 a=None b=5206 c=75 ; <unknown opcode>
 -- pc=7118 op=27 a=None b=27 c=61 ; DECRYPT_BULK
 -- pc=7119 op=7127 a=None b=7127 c=16 ; <unknown opcode>
--- pc=7120 op=14 a=None b=14 c=122 ; UNKNOWN
+-- pc=7120 op=14 a=None b=14 c=122 ; <unknown opcode>
 -- pc=7121 op=7160 a=None b=7160 c=21 ; <unknown opcode>
 -- pc=7122 op=113 a=None b=113 c=69 ; REG_ASSIGN_UNKNOWN
 -- pc=7123 op=7112 a=None b=7112 c=52 ; <unknown opcode>
@@ -7939,7 +7942,7 @@ end
 -- pc=7454 op=5207 a=None b=5207 c=125 ; <unknown opcode>
 -- pc=7455 op=81 a=None b=81 c=77 ; RETURN
 -- pc=7456 op=87 a=None b=87 c=9257 ; COND_JMP
--- pc=7457 op=14 a=None b=14 c=2695 ; UNKNOWN
+-- pc=7457 op=14 a=None b=14 c=2695 ; <unknown opcode>
 -- pc=7458 op=32 a=None b=32 c=78 ; DECRYPT_BULK
 -- pc=7459 op=7639 a=None b=7639 c=117 ; <unknown opcode>
 -- pc=7460 op=125 a=None b=125 c=111 ; UNKNOWN
@@ -7951,7 +7954,7 @@ end
 -- pc=7466 op=69 a=None b=69 c=89 ; COND_JMP
 -- pc=7467 op=7679 a=None b=7679 c=46 ; <unknown opcode>
 -- pc=7468 op=31 a=None b=31 c=28 ; UNKNOWN
--- pc=7469 op=51 a=None b=51 c=3 ; UNKNOWN
+-- pc=7469 op=51 a=None b=51 c=3 ; <unknown opcode>
 -- pc=7470 op=24 a=None b=24 c=74 ; UNKNOWN
 -- pc=7471 op=88 a=None b=88 c=119 ; UNKNOWN
 -- pc=7472 op=7425 a=None b=7425 c=35 ; <unknown opcode>
@@ -7962,7 +7965,7 @@ end
 -- pc=7477 op=117 a=None b=117 c=116 ; LE
 -- pc=7478 op=109 a=None b=109 c=7792 ; CALL
 -- pc=7479 op=101 a=None b=101 c=7708 ; UNKNOWN
--- pc=7480 op=51 a=None b=51 c=60 ; UNKNOWN
+-- pc=7480 op=51 a=None b=51 c=60 ; <unknown opcode>
 -- pc=7481 op=29 a=None b=29 c=10 ; COND_JMP
 -- pc=7482 op=26 a=None b=26 c=11 ; UNKNOWN
 -- pc=7483 op=53 a=None b=53 c=105 ; REG_ASSIGN_UNKNOWN
@@ -8067,7 +8070,7 @@ end
 -- pc=7582 op=95 a=None b=95 c=7631 ; UNKNOWN
 -- pc=7583 op=90 a=None b=90 c=7598 ; RETURN
 -- pc=7584 op=23 a=None b=23 c=77 ; REG_ASSIGN_UNKNOWN
--- pc=7585 op=14 a=None b=14 c=34 ; UNKNOWN
+-- pc=7585 op=14 a=None b=14 c=34 ; <unknown opcode>
 -- pc=7586 op=7584 a=None b=7584 c=102 ; <unknown opcode>
 -- pc=7587 op=7654 a=None b=7654 c=27 ; <unknown opcode>
 -- pc=7588 op=7655 a=None b=7655 c=19 ; <unknown opcode>
@@ -8192,7 +8195,7 @@ end
 -- pc=7707 op=245 a=None b=245 c=11 ; <unknown opcode>
 -- pc=7708 op=7682 a=None b=7682 c=114 ; <unknown opcode>
 -- pc=7709 op=7 a=None b=7 c=9435 ; REG_ASSIGN_UNKNOWN
--- pc=7710 op=14 a=None b=14 c=7789 ; UNKNOWN
+-- pc=7710 op=14 a=None b=14 c=7789 ; <unknown opcode>
 -- pc=7711 op=5220 a=None b=5220 c=37 ; <unknown opcode>
 -- pc=7712 op=17 a=None b=17 c=123 ; GETTABLE
 -- pc=7713 op=7779 a=None b=7779 c=111 ; <unknown opcode>
@@ -8231,7 +8234,7 @@ end
 -- pc=7746 op=118 a=None b=118 c=102 ; GETGLOBAL
 -- pc=7747 op=7680 a=None b=7680 c=89 ; <unknown opcode>
 -- pc=7748 op=115 a=None b=115 c=12 ; UNKNOWN
--- pc=7749 op=51 a=None b=51 c=77 ; UNKNOWN
+-- pc=7749 op=51 a=None b=51 c=77 ; <unknown opcode>
 -- pc=7750 op=107 a=None b=107 c=20 ; SUB
 -- pc=7751 op=33 a=None b=33 c=127 ; MOD
 -- pc=7752 op=108 a=None b=108 c=17 ; REG_ASSIGN_UNKNOWN
@@ -8260,7 +8263,7 @@ end
 -- pc=7775 op=190 a=None b=190 c=35 ; <unknown opcode>
 -- pc=7776 op=7760 a=None b=7760 c=3 ; <unknown opcode>
 -- pc=7777 op=125 a=None b=125 c=9378 ; UNKNOWN
--- pc=7778 op=51 a=None b=51 c=7706 ; UNKNOWN
+-- pc=7778 op=51 a=None b=51 c=7706 ; <unknown opcode>
 -- pc=7779 op=7694 a=None b=7694 c=32 ; <unknown opcode>
 -- pc=7780 op=7 a=None b=7 c=93 ; REG_ASSIGN_UNKNOWN
 -- pc=7781 op=31 a=None b=31 c=9254 ; UNKNOWN
@@ -8423,7 +8426,7 @@ end
 -- pc=7938 op=64 a=None b=64 c=110 ; UNKNOWN
 -- pc=7939 op=88 a=None b=88 c=9256 ; UNKNOWN
 -- pc=7940 op=79 a=None b=79 c=8031 ; UNKNOWN
--- pc=7941 op=51 a=None b=51 c=39 ; UNKNOWN
+-- pc=7941 op=51 a=None b=51 c=39 ; <unknown opcode>
 -- pc=7942 op=49 a=None b=49 c=18 ; EQ
 -- pc=7943 op=91 a=None b=91 c=9471 ; REG_ASSIGN_UNKNOWN
 -- pc=7944 op=8026 a=None b=8026 c=4 ; <unknown opcode>
@@ -8448,12 +8451,12 @@ end
 -- pc=7963 op=220 a=None b=220 c=77 ; <unknown opcode>
 -- pc=7964 op=77 a=None b=77 c=575 ; UNKNOWN
 -- pc=7965 op=28 a=None b=28 c=9390 ; DECRYPT_BULK
--- pc=7966 op=51 a=None b=51 c=7998 ; UNKNOWN
+-- pc=7966 op=51 a=None b=51 c=7998 ; <unknown opcode>
 -- pc=7967 op=7936 a=None b=7936 c=2 ; <unknown opcode>
 -- pc=7968 op=106 a=None b=106 c=57 ; CALL
 -- pc=7969 op=255 a=None b=255 c=14 ; <unknown opcode>
 -- pc=7970 op=115 a=None b=115 c=114 ; UNKNOWN
--- pc=7971 op=51 a=None b=51 c=62 ; UNKNOWN
+-- pc=7971 op=51 a=None b=51 c=62 ; <unknown opcode>
 -- pc=7972 op=49 a=None b=49 c=7 ; EQ
 -- pc=7973 op=501 a=None b=501 c=46 ; <unknown opcode>
 -- pc=7974 op=7965 a=None b=7965 c=3 ; <unknown opcode>
@@ -8473,7 +8476,7 @@ end
 -- pc=7988 op=5136 a=None b=5136 c=85 ; <unknown opcode>
 -- pc=7989 op=74 a=None b=74 c=39 ; REG_ASSIGN_UNKNOWN
 -- pc=7990 op=7971 a=None b=7971 c=114 ; <unknown opcode>
--- pc=7991 op=51 a=None b=51 c=9249 ; UNKNOWN
+-- pc=7991 op=51 a=None b=51 c=9249 ; <unknown opcode>
 -- pc=7992 op=7952 a=None b=7952 c=102 ; <unknown opcode>
 -- pc=7993 op=95 a=None b=95 c=24 ; UNKNOWN
 -- pc=7994 op=41 a=None b=41 c=6 ; UNKNOWN
@@ -8558,14 +8561,14 @@ end
 -- pc=8073 op=8160 a=None b=8160 c=85 ; <unknown opcode>
 -- pc=8074 op=33 a=None b=33 c=98 ; MOD
 -- pc=8075 op=115 a=None b=115 c=9235 ; UNKNOWN
--- pc=8076 op=51 a=None b=51 c=8109 ; UNKNOWN
+-- pc=8076 op=51 a=None b=51 c=8109 ; <unknown opcode>
 -- pc=8077 op=82 a=None b=82 c=9280 ; CALL
 -- pc=8078 op=8147 a=None b=8147 c=6 ; <unknown opcode>
 -- pc=8079 op=104 a=None b=104 c=60 ; <unknown opcode>
 -- pc=8080 op=5226 a=None b=5226 c=76 ; <unknown opcode>
 -- pc=8081 op=39 a=None b=39 c=78 ; MOVE
 -- pc=8082 op=6 a=None b=6 c=46 ; MUL
--- pc=8083 op=51 a=None b=51 c=108 ; UNKNOWN
+-- pc=8083 op=51 a=None b=51 c=108 ; <unknown opcode>
 -- pc=8084 op=19 a=None b=19 c=9396 ; UNKNOWN
 -- pc=8085 op=13 a=None b=13 c=8119 ; REG_ASSIGN_UNKNOWN
 -- pc=8086 op=8093 a=None b=8093 c=24 ; <unknown opcode>
@@ -8586,7 +8589,7 @@ end
 -- pc=8101 op=58 a=None b=58 c=73 ; JMP_DYNAMIC
 -- pc=8102 op=101 a=None b=101 c=49 ; UNKNOWN
 -- pc=8103 op=124 a=None b=124 c=50 ; UNKNOWN
--- pc=8104 op=51 a=None b=51 c=8102 ; UNKNOWN
+-- pc=8104 op=51 a=None b=51 c=8102 ; <unknown opcode>
 -- pc=8105 op=22 a=None b=22 c=9415 ; UNKNOWN
 -- pc=8106 op=42 a=None b=42 c=8952 ; EQ
 -- pc=8107 op=21 a=None b=21 c=8178 ; NOT
@@ -8710,7 +8713,7 @@ end
 -- pc=8225 op=117 a=None b=117 c=8235 ; LE
 -- pc=8226 op=8224 a=None b=8224 c=64 ; <unknown opcode>
 -- pc=8227 op=55 a=None b=55 c=9 ; ADD
--- pc=8228 op=51 a=None b=51 c=9294 ; UNKNOWN
+-- pc=8228 op=51 a=None b=51 c=9294 ; <unknown opcode>
 -- pc=8229 op=93 a=None b=93 c=8200 ; CALL
 -- pc=8230 op=20 a=None b=20 c=9343 ; ADD
 -- pc=8231 op=8212 a=None b=8212 c=37 ; <unknown opcode>
@@ -8788,7 +8791,7 @@ end
 -- pc=8303 op=99 a=None b=99 c=9372 ; REG_ASSIGN_UNKNOWN
 -- pc=8304 op=2 a=None b=2 c=8301 ; LOADK
 -- pc=8305 op=8221 a=None b=8221 c=92 ; <unknown opcode>
--- pc=8306 op=14 a=None b=14 c=59 ; UNKNOWN
+-- pc=8306 op=14 a=None b=14 c=59 ; <unknown opcode>
 -- pc=8307 op=8294 a=None b=8294 c=122 ; <unknown opcode>
 -- pc=8308 op=32 a=None b=32 c=85 ; DECRYPT_BULK
 -- pc=8309 op=8225 a=None b=8225 c=45 ; <unknown opcode>
@@ -9122,7 +9125,7 @@ end
 -- pc=8637 op=69 a=None b=69 c=114 ; COND_JMP
 -- pc=8638 op=98 a=None b=98 c=32 ; GETTABLE
 -- pc=8639 op=8602 a=None b=8602 c=87 ; <unknown opcode>
--- pc=8640 op=51 a=None b=51 c=103 ; UNKNOWN
+-- pc=8640 op=51 a=None b=51 c=103 ; <unknown opcode>
 -- pc=8641 op=8577 a=None b=8577 c=97 ; <unknown opcode>
 -- pc=8642 op=60 a=None b=60 c=95 ; UNKNOWN
 -- pc=8643 op=88 a=None b=88 c=9248 ; UNKNOWN
@@ -9180,7 +9183,7 @@ end
 -- pc=8695 op=108 a=None b=108 c=27 ; REG_ASSIGN_UNKNOWN
 -- pc=8696 op=5180 a=None b=5180 c=110 ; <unknown opcode>
 -- pc=8697 op=88 a=None b=88 c=110 ; UNKNOWN
--- pc=8698 op=51 a=None b=51 c=78 ; UNKNOWN
+-- pc=8698 op=51 a=None b=51 c=78 ; <unknown opcode>
 -- pc=8699 op=712 a=None b=712 c=0 ; <unknown opcode>
 -- pc=8700 op=76 a=None b=76 c=13 ; UNKNOWN
 -- pc=8701 op=20 a=None b=20 c=52 ; ADD
@@ -9201,7 +9204,7 @@ end
 -- pc=8716 op=106 a=None b=106 c=39 ; CALL
 -- pc=8717 op=707 a=None b=707 c=30 ; <unknown opcode>
 -- pc=8718 op=13 a=None b=13 c=102 ; REG_ASSIGN_UNKNOWN
--- pc=8719 op=51 a=None b=51 c=114 ; UNKNOWN
+-- pc=8719 op=51 a=None b=51 c=114 ; <unknown opcode>
 -- pc=8720 op=2 a=None b=2 c=11 ; LOADK
 -- pc=8721 op=647 a=None b=647 c=73 ; <unknown opcode>
 -- pc=8722 op=75 a=None b=75 c=81 ; MOD
@@ -9260,7 +9263,7 @@ end
 -- pc=8775 op=118 a=None b=118 c=106 ; GETGLOBAL
 -- pc=8776 op=97 a=None b=97 c=93 ; UNKNOWN
 -- pc=8777 op=124 a=None b=124 c=42 ; UNKNOWN
--- pc=8778 op=51 a=None b=51 c=4 ; UNKNOWN
+-- pc=8778 op=51 a=None b=51 c=4 ; <unknown opcode>
 -- pc=8779 op=19 a=None b=19 c=9456 ; UNKNOWN
 -- pc=8780 op=104 a=None b=104 c=8787 ; <unknown opcode>
 -- pc=8781 op=81 a=None b=81 c=8453 ; RETURN
@@ -9306,7 +9309,7 @@ end
 -- pc=8821 op=28 a=None b=28 c=8795 ; DECRYPT_BULK
 -- pc=8822 op=8766 a=None b=8766 c=27 ; <unknown opcode>
 -- pc=8823 op=7835 a=None b=7835 c=90 ; <unknown opcode>
--- pc=8824 op=14 a=None b=14 c=27 ; UNKNOWN
+-- pc=8824 op=14 a=None b=14 c=27 ; <unknown opcode>
 -- pc=8825 op=5217 a=None b=5217 c=122 ; <unknown opcode>
 -- pc=8826 op=30 a=None b=30 c=48 ; COND_JMP
 -- pc=8827 op=91 a=None b=91 c=9245 ; REG_ASSIGN_UNKNOWN
@@ -9431,7 +9434,7 @@ end
 -- pc=8946 op=45 a=None b=45 c=8865 ; GETTABLE
 -- pc=8947 op=8531 a=None b=8531 c=10 ; <unknown opcode>
 -- pc=8948 op=38 a=None b=38 c=0 ; UNKNOWN
--- pc=8949 op=51 a=None b=51 c=98 ; UNKNOWN
+-- pc=8949 op=51 a=None b=51 c=98 ; <unknown opcode>
 -- pc=8950 op=115 a=None b=115 c=61 ; UNKNOWN
 -- pc=8951 op=70 a=None b=70 c=114 ; CALL
 -- pc=8952 op=11 a=None b=11 c=35 ; NOT
@@ -9546,7 +9549,7 @@ end
 -- pc=9061 op=127 a=None b=127 c=17 ; REG_ASSIGN_UNKNOWN
 -- pc=9062 op=189 a=None b=189 c=31 ; <unknown opcode>
 -- pc=9063 op=64 a=None b=64 c=755 ; UNKNOWN
--- pc=9064 op=14 a=None b=14 c=29 ; UNKNOWN
+-- pc=9064 op=14 a=None b=14 c=29 ; <unknown opcode>
 -- pc=9065 op=273731696 a=None b=273731696 c=70 ; <unknown opcode>
 -- pc=9066 op=45 a=None b=45 c=18 ; GETTABLE
 -- pc=9067 op=9057 a=None b=9057 c=26 ; <unknown opcode>
@@ -9576,7 +9579,7 @@ end
 -- pc=9091 op=63 a=None b=63 c=21 ; MOD
 -- pc=9092 op=99 a=None b=99 c=20 ; REG_ASSIGN_UNKNOWN
 -- pc=9093 op=9189 a=None b=9189 c=78 ; <unknown opcode>
--- pc=9094 op=14 a=None b=14 c=32 ; UNKNOWN
+-- pc=9094 op=14 a=None b=14 c=32 ; <unknown opcode>
 -- pc=9095 op=8753 a=None b=8753 c=97 ; <unknown opcode>
 -- pc=9096 op=53 a=None b=53 c=97 ; REG_ASSIGN_UNKNOWN
 -- pc=9097 op=74 a=None b=74 c=8376 ; REG_ASSIGN_UNKNOWN
@@ -9671,7 +9674,7 @@ end
 -- pc=9186 op=91 a=None b=91 c=7860 ; REG_ASSIGN_UNKNOWN
 -- pc=9187 op=39 a=None b=39 c=788 ; MOVE
 -- pc=9188 op=5154 a=None b=5154 c=27 ; <unknown opcode>
--- pc=9189 op=51 a=None b=51 c=99 ; UNKNOWN
+-- pc=9189 op=51 a=None b=51 c=99 ; <unknown opcode>
 -- pc=9190 op=5207 a=None b=5207 c=55 ; <unknown opcode>
 -- pc=9191 op=25 a=None b=25 c=91 ; SUB
 -- pc=9192 op=111 a=None b=111 c=3787 ; REG_ASSIGN_UNKNOWN
@@ -9879,7 +9882,7 @@ end
 -- pc=9394 op=48 a=None b=48 c=55 ; PACK_VARARG
 -- pc=9395 op=16 a=None b=16 c=0 ; UNKNOWN
 -- pc=9396 op=122 a=None b=122 c=35 ; SUB
--- pc=9397 op=14 a=None b=14 c=65 ; UNKNOWN
+-- pc=9397 op=14 a=None b=14 c=65 ; <unknown opcode>
 -- pc=9398 op=56 a=None b=56 c=71 ; DECRYPT_BULK
 -- pc=9399 op=121 a=None b=121 c=93 ; RETURN
 -- pc=9400 op=101 a=None b=101 c=123 ; UNKNOWN
@@ -9935,7 +9938,7 @@ end
 -- pc=9450 op=71 a=None b=71 c=27 ; UNKNOWN
 -- pc=9451 op=26 a=None b=26 c=56 ; UNKNOWN
 -- pc=9452 op=9 a=None b=9 c=77 ; ADD
--- pc=9453 op=14 a=None b=14 c=536870830 ; UNKNOWN
+-- pc=9453 op=14 a=None b=14 c=536870830 ; <unknown opcode>
 -- pc=9454 op=9509 a=None b=9509 c=21 ; <unknown opcode>
 -- pc=9455 op=80 a=None b=80 c=78 ; IDIV
 -- pc=9456 op=46 a=None b=46 c=47 ; UNKNOWN
@@ -9953,7 +9956,7 @@ end
 -- pc=9468 op=67 a=None b=67 c=103 ; REG_ASSIGN_UNKNOWN
 -- pc=9469 op=506930301 a=None b=506930301 c=58 ; <unknown opcode>
 -- pc=9470 op=175 a=None b=175 c=45 ; <unknown opcode>
--- pc=9471 op=51 a=None b=51 c=375 ; UNKNOWN
+-- pc=9471 op=51 a=None b=51 c=375 ; <unknown opcode>
 -- pc=9472 op=9596 a=None b=9596 c=124 ; <unknown opcode>
 -- pc=9473 op=96 a=None b=96 c=86 ; UNKNOWN
 -- pc=9474 op=9527 a=None b=9527 c=41 ; <unknown opcode>
@@ -9969,7 +9972,7 @@ end
 -- pc=9484 op=5171 a=None b=5171 c=74 ; <unknown opcode>
 -- pc=9485 op=115 a=None b=115 c=50 ; UNKNOWN
 -- pc=9486 op=9538 a=None b=9538 c=71 ; <unknown opcode>
--- pc=9487 op=51 a=None b=51 c=101 ; UNKNOWN
+-- pc=9487 op=51 a=None b=51 c=101 ; <unknown opcode>
 -- pc=9488 op=60 a=None b=60 c=6 ; UNKNOWN
 -- pc=9489 op=116 a=None b=116 c=53 ; UNKNOWN
 -- pc=9490 op=4 a=None b=4 c=31 ; COND_JMP
@@ -9997,7 +10000,7 @@ end
 -- pc=9512 op=91 a=None b=91 c=35 ; REG_ASSIGN_UNKNOWN
 -- pc=9513 op=48 a=None b=48 c=48 ; PACK_VARARG
 -- pc=9514 op=136 a=None b=136 c=17 ; GE
--- pc=9515 op=51 a=None b=51 c=724 ; UNKNOWN
+-- pc=9515 op=51 a=None b=51 c=724 ; <unknown opcode>
 -- pc=9516 op=309871634 a=None b=309871634 c=57 ; <unknown opcode>
 -- pc=9517 op=4 a=None b=4 c=73 ; COND_JMP
 -- pc=9518 op=9451 a=None b=9451 c=103 ; <unknown opcode>
@@ -10148,14 +10151,14 @@ end
 -- pc=9663 op=295 a=None b=295 c=71 ; <unknown opcode>
 -- pc=9664 op=169 a=None b=169 c=21 ; <unknown opcode>
 -- pc=9665 op=100 a=None b=100 c=9431 ; UNKNOWN
--- pc=9666 op=51 a=None b=51 c=7167 ; UNKNOWN
+-- pc=9666 op=51 a=None b=51 c=7167 ; <unknown opcode>
 -- pc=9667 op=77 a=None b=77 c=16 ; UNKNOWN
 -- pc=9668 op=244 a=None b=244 c=11 ; <unknown opcode>
 -- pc=9669 op=183 a=None b=183 c=93 ; <unknown opcode>
 -- pc=9670 op=56 a=None b=56 c=9361 ; DECRYPT_BULK
 -- pc=9671 op=45 a=None b=45 c=3307 ; GETTABLE
 -- pc=9672 op=49 a=None b=49 c=4 ; EQ
--- pc=9673 op=51 a=None b=51 c=1 ; UNKNOWN
+-- pc=9673 op=51 a=None b=51 c=1 ; <unknown opcode>
 -- pc=9674 op=54 a=None b=54 c=97 ; UNKNOWN
 -- pc=9675 op=34 a=None b=34 c=77 ; MUL
 -- pc=9676 op=80 a=None b=80 c=50 ; IDIV
@@ -10195,7 +10198,7 @@ end
 -- pc=9710 op=5229 a=None b=5229 c=82 ; <unknown opcode>
 -- pc=9711 op=37 a=None b=37 c=88 ; UNKNOWN
 -- pc=9712 op=9633 a=None b=9633 c=54 ; <unknown opcode>
--- pc=9713 op=51 a=None b=51 c=7 ; UNKNOWN
+-- pc=9713 op=51 a=None b=51 c=7 ; <unknown opcode>
 -- pc=9714 op=5185 a=None b=5185 c=64 ; <unknown opcode>
 -- pc=9715 op=91 a=None b=91 c=84 ; REG_ASSIGN_UNKNOWN
 -- pc=9716 op=7332 a=None b=7332 c=11 ; <unknown opcode>
@@ -10288,7 +10291,7 @@ end
 -- pc=9803 op=96 a=None b=96 c=57 ; UNKNOWN
 -- pc=9804 op=9850 a=None b=9850 c=39 ; <unknown opcode>
 -- pc=9805 op=9750 a=None b=9750 c=93 ; <unknown opcode>
--- pc=9806 op=14 a=None b=14 c=95 ; UNKNOWN
+-- pc=9806 op=14 a=None b=14 c=95 ; <unknown opcode>
 -- pc=9807 op=69 a=None b=69 c=81 ; COND_JMP
 -- pc=9808 op=9 a=None b=9 c=9470 ; ADD
 -- pc=9809 op=9758 a=None b=9758 c=32 ; <unknown opcode>
@@ -10375,7 +10378,7 @@ end
 -- pc=9890 op=180 a=None b=180 c=224 ; <unknown opcode>
 -- pc=9891 op=173 a=None b=173 c=0 ; <unknown opcode>
 -- pc=9892 op=11 a=None b=11 c=0 ; NOT
--- pc=9893 op=14 a=None b=14 c=5 ; UNKNOWN
+-- pc=9893 op=14 a=None b=14 c=5 ; <unknown opcode>
 -- pc=9894 op=173 a=None b=173 c=9 ; <unknown opcode>
 -- pc=9895 op=0 a=None b=0 c=12 ; UNM
 -- pc=9896 op=39 a=None b=39 c=49 ; MOVE
