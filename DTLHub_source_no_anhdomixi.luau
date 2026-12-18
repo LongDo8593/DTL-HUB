@@ -1466,132 +1466,36 @@ repeat
 											return
 										end
 										table.insert(v6, v5:AddParagraph("Kết quả", "Tìm thấy " .. ((#s1) .. " server VIP")))
-										s1, s2, s3 = ipairs, s1, 3
-										s1, s2, s3 = s1(s2)
-										s4 = s3
-										s5 = 2
-										s6 = 3
-										s3 = s2
-										s2 = s1
-										s1 = 0
-										for _, v2_4 in s2, s3, s4 do
-											s7 = tostring
-											s8 = v2_4.jobId
-											if not s8 then
-												s8 = s6
-												s6 = s4
-												s4 = s2
-												s2 = s1
-												s1 = s7
-												s7 = s5
-												s5 = s3
-												s3 = ""
-											else
-												s1, s2, s3, s4, s5, s6, s7, s8 = s7, s1, s8, s2, s3, s4, s5, s6
-											end
-											s9 = s1(s3)
-											v2_6 = s9
-											s9 = (#s9) >= 90
-											if not s9 then
-												s1 = s2
-												s2 = s4
-												s3 = s5
-												s4 = s6
-												s5 = s7
-												s6 = s8
-											else
-												s1 = s2
-												s2 = s4
-												s3 = s5
-												s4 = s6
-												s5 = s7
-												s6 = s8
-												s8 = v2_6
-												s7 = s8:match("^REALKID_[A-Za-z0-9_-]+$")
-												if s7 then
-													v2_9 = s1 + 1
-													s7 = v2_4.name == "Core"
-													if s7 then
-														s1 = "Nhà Máy"
-													end
-													if not s1 then
-														s1 = s2
-														s2 = s3
-														s3 = s4
-														s4 = s5
-														s5 = s6
-														s6 = tostring
-														s7 = v2_4.name
-														if not s7 then
-															s7 = s5
-															s5 = s3
-															s3 = s1
-															s1 = s6
-															s6 = s4
-															s4 = s2
-															s2 = "Không xác định"
-														else
-															s1, s2, s3, s4, s5, s6, s7 = s6, s7, s1, s2, s3, s4, s5
-														end
-														s1 = s1(s2)
-														s2 = s3
-														s3 = s4
-														s4 = s5
-														s5 = s6
-														s6 = s7
-													end
-													s7 = table.insert
-													s8 = v6
-													s9 = v5
-													s9, s10 = v5.AddButton, s9
-													s11 = {}
-													s12 = string.format
-													s13 = v2_4.player_count == nil
-													if s13 then
-														s13 = s6
-														s6 = s11
-														s11 = s4
-														s4 = s9
-														s9 = s2
-														s2 = s7
-														s7 = s12
-														s12 = s5
-														s5 = s10
-														s10 = s3
-														s3 = s8
-														s8 = "?"
-													else
-														s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13 = s7, s8, s9, s10, s11, s12, s13, s2, s3, s4, s5, s6
-													end
-													if not s8 then
-														s8 = s9
-														s9 = s10
-														s10 = s11
-														s11 = s12
-														s12 = s13
-														s13 = tostring
-														s13 = s13(v2_4.player_count)
-														s8, s9, s10, s11, s12, s13 = s13, s8, s9, s10, s11, s12
-													end
-													s6.Name = s7("Server: %s | %s/12 | %d giây trước", s1, s8, math.max(0, v2_8 - v2_4.updated_at))
-													s6.Debounce = 3
-													s6.Callback = function()
-														_L2[25]:Notify({ Title = "Đang Hop", Content = "Chuẩn bị bay tới server", Duration = 3 })
-														task.wait(1)
-														_L2[24](_L2[20](v2_6), nil, v2_4.player_count)
-													end
-													s2(s3, s4(s5, s6))
-													s1 = v2_9
-													s2 = s9
-													s3 = s10
-													s4 = s11
-													s5 = s12
-													s6 = s13
-												end
+										-- [DTL HUB] Render sach: lay thang name/player_count/updated_at tu API, khong dung register VM (truoc day s1 la bien dem 0,1,2 nen nhan thanh Server: 0/1/2).
+										local _srvList = s1
+										local _rendered = 0
+										for _, _srv in ipairs(_srvList) do
+											local _job = _srv.jobId
+											if type(_job) == "string" and #_job >= 90 and _job:match("^REALKID_[A-Za-z0-9_-]+$") then
+												pcall(function()
+													local _nm = _srv.name
+													if _nm == "Core" then _nm = "Nhà Máy" end
+													if not _nm or _nm == "" then _nm = v1 end
+													local _pc3 = _srv.player_count
+													local _upd = tonumber(_srv.updated_at) or v2_8
+													local _btn = v5:AddButton({
+														Name = string.format("Server: %s | %s/12 | %d giây trước", _nm, tostring(_pc3 or "?"), math.max(0, v2_8 - _upd)),
+														Debounce = 3,
+														Callback = function()
+															_L2[25]:Notify({ Title = "Đang Hop", Content = "Chuẩn bị bay tới server", Duration = 3 })
+															task.wait(1)
+															getgenv().DTLMoonHunt = { Want = v1, Tries = 0, Exp = tick() + 600 }
+															pcall(function() if writefile then writefile("dtlhub_moonhunt.txt", v1 .. "|" .. tostring(tick() + 600)) end end)
+															pcall(function() if writefile then writefile("dtlhub_moonhunt_tries.txt", "0") end end)
+															_L2[24](_L2[20](_job), nil, _pc3)
+														end,
+													})
+													table.insert(v6, _btn)
+													_rendered = _rendered + 1
+												end)
 											end
 										end
-										s1 = s1 == 0
-										if s1 then
+										if _rendered == 0 then
 											_L2[25]:Notify({ Title = "Trống", Content = "Hiện tại không có server nào hoạt động", Duration = 3 })
 										end
 									end) then
@@ -2158,6 +2062,9 @@ repeat
 							return false
 						end
 					end
+					-- [DTL HUB] Phoi ham check muc tieu (_L2[41]) + bang Targets (_L2[28]) ra getgenv de hunt ke thua qua teleport.
+					getgenv().DTLHubCheckTarget = _L2[41]
+					getgenv().DTLHubMenuHopTargets = _L2[28]
 					_L2[42] = function(v1, v2, v3, v4)
 						local s1, s2
 						s1 = _L2[25]
@@ -9533,6 +9440,13 @@ repeat
 				local _tries = 0
 				if isfile("dtlhub_moonhunt_tries.txt") then _tries = tonumber(readfile("dtlhub_moonhunt_tries.txt")) or 0 end
 				if _tries >= 15 then return end
+				-- [DTL HUB] Chờ Lighting load xong mới đọc trăng (trước đây đọc ngay lúc load -> texture rỗng -> tính sai pha).
+				local _readyT = tick()
+				while tick() - _readyT < 8 do
+					local _sky0 = Lighting:FindFirstChild("Sky") or Lighting:FindFirstChild("FantasySky")
+					if _sky0 and _sky0.MoonTextureId and _sky0.MoonTextureId ~= "" then break end
+					task.wait(0.5)
+				end
 				local _tex = ""
 				pcall(function()
 					local _sky = Lighting:FindFirstChild("Sky") or Lighting:FindFirstChild("FantasySky")
@@ -9549,7 +9463,26 @@ repeat
 				elseif _want == "Full Moon" then
 					if _tex == "http://www.roblox.com/asset/?id=9709149431" then _ok = (_ct <= 5 or _ct > 18) end
 				end
-				if _ok then
+				-- [DTL HUB] Chap nhan bang ham check goc _L2[41] (da phoi ra getgenv): chua co checker thi mo Menu Hop de nap no roi moi check.
+				local _accept = _ok
+				if not _accept then
+					local _chk = rawget(getgenv(), "DTLHubCheckTarget")
+					if type(_chk) ~= "function" and Hub.Func_31 then
+						task.spawn(function() pcall(Hub.Func_31) end)
+						local _wt = tick()
+						while tick() - _wt < 3 do
+							_chk = rawget(getgenv(), "DTLHubCheckTarget")
+							if type(_chk) == "function" then break end
+							task.wait(0.25)
+						end
+					end
+					local _tgts = rawget(getgenv(), "DTLHubMenuHopTargets")
+					if type(_chk) == "function" and type(_tgts) == "table" then
+						local _t = _tgts[_want]
+						if _t then _accept = _chk(_want, _t) == true end
+					end
+				end
+				if _accept then
 					writefile("dtlhub_moonhunt.txt", "")
 					writefile("dtlhub_moonhunt_tries.txt", "0")
 					return
