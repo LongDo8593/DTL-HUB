@@ -56,6 +56,10 @@ local function _DTLResolveLogo(u)
 	if u:sub(1, 11) == "rbxassetid:" or u:sub(1, 10) == "rbxasset:/" then return u end
 	if u:sub(1, 4) ~= "http" then return u end
 	if not (getcustomasset and writefile and game and game.HttpGet) then return u end
+	if isfile and isfile("DTLHub/icon_aura.png") then
+		local ok0, asset0 = pcall(function() return getcustomasset("DTLHub/icon_aura.png") end)
+		if ok0 and asset0 then return asset0 end
+	end
 	local ok, data = pcall(function() return game:HttpGet(u) end)
 	if not ok or type(data) ~= "string" or #data < 1000 then return u end
 	local ok2, asset = pcall(function()
@@ -269,8 +273,8 @@ NotiContainer.Parent = Library_Function.NotiGui
 NotiContainer.AnchorPoint = Vector2.new(1, 1)
 NotiContainer.BackgroundColor3 = Color3.fromRGB(236, 237, 243)
 NotiContainer.BackgroundTransparency = 1.000
-NotiContainer.Position = UDim2.new(1, -5, 1, -5)
-NotiContainer.Size = UDim2.new(0, 350, 1, -10)
+NotiContainer.Position = UDim2.new(1, -6, 1, -6)
+NotiContainer.Size = UDim2.new(0, 250, 0, 220)
 
 NotiList.Name = "NotiList"
 NotiList.Parent = NotiContainer
@@ -340,14 +344,14 @@ local libCreateNoti = function(Setting)
 	Topnoti.BackgroundColor3 = Color3.fromRGB(236, 237, 243)
 	Topnoti.BackgroundTransparency = 1.000
 	Topnoti.Position = UDim2.new(0, 0, 0, 5)
-	Topnoti.Size = UDim2.new(1, 0, 0, 25)
+	Topnoti.Size = UDim2.new(1, 0, 0, 20)
 
 	Ruafimg.Name = "Ruafimg"
 	Ruafimg.Parent = Topnoti
 	Ruafimg.BackgroundColor3 = Color3.fromRGB(236, 237, 243)
 	Ruafimg.BackgroundTransparency = 1.000
 	Ruafimg.Position = UDim2.new(0, 5, 0, getgenv().T1 and 5 or 0)
-	Ruafimg.Size = UDim2.new(0, getgenv().T1 and 30 or 25, 0, getgenv().T1 and 15 or 25)
+	Ruafimg.Size = UDim2.new(0, 18, 0, 18)
 	Ruafimg.Image = getgenv().UIColor["Logo Image"] or ""
 	Ruafimg.Visible = Ruafimg.Image ~= ""
 
@@ -365,10 +369,10 @@ local libCreateNoti = function(Setting)
 	TextLabelNoti.Parent = Topnoti
 	TextLabelNoti.BackgroundColor3 = Color3.fromRGB(236, 237, 243)
 	TextLabelNoti.BackgroundTransparency = 1.000
-	TextLabelNoti.Position = UDim2.new(0, getgenv().T1 and 40 or 35, 0, 0)
-	TextLabelNoti.Size = UDim2.new(1, getgenv().T1 and -40 or -35, 1, 0)
+	TextLabelNoti.Position = UDim2.new(0, 26, 0, 0)
+	TextLabelNoti.Size = UDim2.new(1, -26, 1, 0)
 	TextLabelNoti.Font = Enum.Font.GothamBold
-	TextLabelNoti.TextSize = 14.000
+	TextLabelNoti.TextSize = 11.000
 	TextLabelNoti.TextWrapped = true
 	TextLabelNoti.TextXAlignment = Enum.TextXAlignment.Left
 	TextLabelNoti.RichText = true
@@ -380,7 +384,7 @@ local libCreateNoti = function(Setting)
 	CloseContainer.BackgroundColor3 = Color3.fromRGB(236, 237, 243)
 	CloseContainer.BackgroundTransparency = 1.000
 	CloseContainer.Position = UDim2.new(1, -4, 0.5, 0)
-	CloseContainer.Size = UDim2.new(0, 22, 0, 22)
+	CloseContainer.Size = UDim2.new(0, 16, 0, 16)
 
 	CloseImage.Name = "CloseImage"
 	CloseImage.Parent = CloseContainer
@@ -406,11 +410,11 @@ local libCreateNoti = function(Setting)
 		TextLabelNoti2.Parent = Noticontainer
 		TextLabelNoti2.BackgroundColor3 = Color3.fromRGB(236, 237, 243)
 		TextLabelNoti2.BackgroundTransparency = 1.000
-		TextLabelNoti2.Position = UDim2.new(0, 10, 0, 35)
+		TextLabelNoti2.Position = UDim2.new(0, 8, 0, 28)
 		TextLabelNoti2.Size = UDim2.new(1, -15, 0, 0)
 		TextLabelNoti2.Font = Enum.Font.GothamBold
 		TextLabelNoti2.Text = Description
-		TextLabelNoti2.TextSize = 14.000
+		TextLabelNoti2.TextSize = 11.000
 		TextLabelNoti2.TextXAlignment = Enum.TextXAlignment.Left
 		TextLabelNoti2.RichText = true
 		TextLabelNoti2.TextColor3 = getgenv().UIColor["Text Color"]

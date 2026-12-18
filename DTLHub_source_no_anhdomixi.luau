@@ -53012,7 +53012,7 @@ Hub.Window:Notify({
 	Title = "Script Đã Tải Xong",
 	Content = "Thank You For Using DTL HUB",
 	Image = "",
-	Duration = 5,
+	Duration = 3,
 })
 task.spawn(function()
 	for _, v2 in pairs(getgenv().PendingConfigCallbacks or {}) do
