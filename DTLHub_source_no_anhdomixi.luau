@@ -27758,26 +27758,6 @@ repeat
 					_G.SailBoats = false
 				end,
 			}
-			-- [DTL HUB] Ghep Draco vao cung bang Sea 2 (Table_249): wenlock1 dung manh rong de train roi mua V2/V3 bang UpgradeRace.
-			Hub.Table_249.Draco = {
-				alchemistTarget = 0,
-				wenlock1 = function()
-					if not _G.Auto_RaceV3 then return end
-					local _lvl = replicated.Remotes.CommF_:InvokeServer("UpgradeRace", "Check", 2)
-					if tonumber(_lvl) ~= nil and tonumber(_lvl) >= 3 then return end
-					if GetM("Dragon Scale") >= 1 then
-						replicated.Remotes.CommF_:InvokeServer("UpgradeRace", "Check", 2)
-						replicated.Remotes.CommF_:InvokeServer("UpgradeRace", "Buy", 2)
-						replicated.Remotes.CommF_:InvokeServer("UpgradeRace", "Buy")
-						return
-					end
-					local _t = GetConnectionEnemies("Dragon Crew Warrior") or GetConnectionEnemies("Dragon Crew Archer")
-					if not _t then _tp(CFrame.new(6594, 383, 139)); return end
-					Hub.Combat.Kill(_t, _G.Auto_RaceV3)
-					BringEnemy()
-				end,
-				wenlock1Fail = function() end,
-			}
 			Hub.Func_250 = function(v1)
 				local s1 = plr.Backpack:FindFirstChild(v1)
 				if not s1 then
@@ -42562,22 +42542,6 @@ if World3 then
 		end
 	end
 	Hub.State_412 = _S[2]:AddToggle(_S[57])
-	-- [DTL HUB] Toggle Draco V2/V3 trong tab Draco: cung mot preset Auto_RaceV3 nhu Sea 2, khong dung Sea 2.
-	_S[2]:AddToggle({
-		FarmFlags = { "Auto_RaceV3" },
-		Name = "Auto Draco V2/V3",
-		Description = "Gop mot phat V2 + V3 kieu Sea 2",
-		Default = false,
-		Flag = "AutoDracoV2V3",
-		Callback = function(v1)
-			_G.Auto_RaceV3 = v1
-			if not v1 then
-				_G.AutoFarmChest = false
-				_G.SeaBeast1 = false
-				_G.SailBoats = false
-			end
-		end,
-	})
 	task.spawn(function()
 		while task.wait(1) do
 			if _G.AutoDracoFully or _G.AutoPrehistoricFully then
