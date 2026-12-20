@@ -1317,7 +1317,22 @@ repeat
 								end
 							end
 						end
-						if s2 and (s2.Visible and table.concat(s3, " "):find("772", 1, true)) then
+						-- [DTL HUB] Bam Ok xoa popup Dich Chuyen That Bai (Roblox ghi 769, giu them 772) roi moi return de Auto Hop thu server khac.
+						pcall(function()
+							for _, _b in ipairs(s2:GetDescendants()) do
+								if _b:IsA("TextButton") or _b:IsA("ImageButton") then
+									local _t = (_b:IsA("TextButton") and _b.Text) or _b.Name or ""
+									if _b.ClassName == "TextButton" and (_t == "Ok" or _t == "OK" or _t == "Close") then
+										if getconnections then
+											for _, _c in ipairs(getconnections(_b.MouseButton1Click)) do pcall(_c.Function) end
+										else
+											pcall(function() _b:Activate() end)
+										end
+									end
+								end
+							end
+						end)
+						if s2 and (s2.Visible and (table.concat(s3, " "):find("769", 1, true) or table.concat(s3, " "):find("772", 1, true))) then
 							return false
 						end
 						if tick() >= s1 then
@@ -25062,9 +25077,9 @@ repeat
 							if not s1.Parent then
 								return
 							end
-							if s1.Humanoid.Health <= 0 then
-								return
-							end
+							-- [DTL HUB] Bo qua model chet/rong de tranh dung tren dau quai ma khong danh (Ghoul 69/100 dung im).
+							if not s1:FindFirstChildOfClass("Humanoid") then return end
+							if s1.Humanoid.Health <= 0 then return end
 						end
 					end)
 				end
@@ -27742,6 +27757,26 @@ repeat
 					_G.SeaBeast1 = false
 					_G.SailBoats = false
 				end,
+			}
+			-- [DTL HUB] Ghep Draco vao cung bang Sea 2 (Table_249): wenlock1 dung manh rong de train roi mua V2/V3 bang UpgradeRace.
+			Hub.Table_249.Draco = {
+				alchemistTarget = 0,
+				wenlock1 = function()
+					if not _G.Auto_RaceV3 then return end
+					local _lvl = replicated.Remotes.CommF_:InvokeServer("UpgradeRace", "Check", 2)
+					if tonumber(_lvl) ~= nil and tonumber(_lvl) >= 3 then return end
+					if GetM("Dragon Scale") >= 1 then
+						replicated.Remotes.CommF_:InvokeServer("UpgradeRace", "Check", 2)
+						replicated.Remotes.CommF_:InvokeServer("UpgradeRace", "Buy", 2)
+						replicated.Remotes.CommF_:InvokeServer("UpgradeRace", "Buy")
+						return
+					end
+					local _t = GetConnectionEnemies("Dragon Crew Warrior") or GetConnectionEnemies("Dragon Crew Archer")
+					if not _t then _tp(CFrame.new(6594, 383, 139)); return end
+					Hub.Combat.Kill(_t, _G.Auto_RaceV3)
+					BringEnemy()
+				end,
+				wenlock1Fail = function() end,
 			}
 			Hub.Func_250 = function(v1)
 				local s1 = plr.Backpack:FindFirstChild(v1)
@@ -42527,6 +42562,22 @@ if World3 then
 		end
 	end
 	Hub.State_412 = _S[2]:AddToggle(_S[57])
+	-- [DTL HUB] Toggle Draco V2/V3 trong tab Draco: cung mot preset Auto_RaceV3 nhu Sea 2, khong dung Sea 2.
+	_S[2]:AddToggle({
+		FarmFlags = { "Auto_RaceV3" },
+		Name = "Auto Draco V2/V3",
+		Description = "Gop mot phat V2 + V3 kieu Sea 2",
+		Default = false,
+		Flag = "AutoDracoV2V3",
+		Callback = function(v1)
+			_G.Auto_RaceV3 = v1
+			if not v1 then
+				_G.AutoFarmChest = false
+				_G.SeaBeast1 = false
+				_G.SailBoats = false
+			end
+		end,
+	})
 	task.spawn(function()
 		while task.wait(1) do
 			if _G.AutoDracoFully or _G.AutoPrehistoricFully then
