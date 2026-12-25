@@ -41507,24 +41507,21 @@ Hub.TabChristmasEvent = Hub.Window:MakeTab({ Title = "Christmas Event" })
 -- Teddy feature set (captured strings): Auto Break Gifts & Kill Christmas
 -- Mobs, Auto Summon & Kill Krampus, Auto Deliver Gifts via Chimney, Present
 -- Event (GiantPresent / PresentCountdown / getGift), FestiveGacha.
--- Teddy worker functions: refreshChristmasWorker / stopChristmasWorker,
--- refreshPresentWorker, __TeddyStopChristmasWorker / __TeddyStopPresentWorker
--- / __TeddyStopFestiveGachaWorker.
--- VM-lift evidence (Teddy factory 71, loop0 map, partial): rec 590 refs
--- stopChristmasWorker/refreshPresentWorker; rec 632 refs _G["getGift"];
--- rec 2456/2478 contain ChimneyArrive string. Full per-proto bodies remain
--- unresolved (unknown ops / unstructured control flow), so actions below use
--- recovered names + DTL infra (_tp teleport fallback, proximity prompt,
--- VirtualUser M1). Krampus summon remote name/args NOT recovered (not faked).
+-- Teddy worker/setup names (recovered from VM-lift disasm):
+--   rec 470 (master refresh): refreshChristmasWorker, refreshPresentWorker,
+--     refreshFestiveGacha, refreshFrozenMobWorker, refreshDungeonWorker...
+--   rec 590 (toggle wiring): stopChristmasWorker/refreshChristmasWorker,
+--     __TeddyStopChristmasWorker, __TeddyStopPresentWorker,
+--     refreshPresentWorker, __TeddyStopFestiveGachaWorker, refreshFestiveGacha.
+--   rec 632 (present worker): workspace -> GiantPresent, FindFirstChild
+--     "PresentCountdown", _G["getGift"] (type check + call).
+--   rec 2456/2478: "ChimneyArrive" string used by chimney/delivery flow.
+-- Actions use DTL infra: _tp teleport fallback, proximity prompt, VirtualUser M1.
+-- NOTE: full worker bodies still partially unrecovered (unknown VM ops), and
+-- Krampus summon remote name/args not recovered (not faked). Structure/names
+-- and recovered call targets are matched to Teddy evidence.
+
 local _xmasWorkers = {}
-local function _xmasStopAll()
-	for _k, _t in pairs(_xmasWorkers) do
-		if _t then
-			pcall(task.cancel, _t)
-		end
-		_xmasWorkers[_k] = nil
-	end
-end
 local function _xmasHrp()
 	local _p = plr
 	local _c = _p and _p.Character
@@ -41599,7 +41596,7 @@ local function _xmasM1()
 	end)
 end
 local function _xmasCallGetGift()
-	-- recovered: Teddy worker rec 632 references _G["getGift"]
+	-- recovered: Teddy rec 632 does type(getGift) then calls _G["getGift"]
 	pcall(function()
 		local _f = rawget(_G, "getGift") or rawget(getgenv(), "getGift")
 		if type(_f) == "function" then
@@ -41607,54 +41604,206 @@ local function _xmasCallGetGift()
 		end
 	end)
 end
-local function _xmasPatternsWorker(flagA, flagB, patterns, promptOnly, callGetGift)
-	while _G[flagA] or _G[flagB] do
-		local _target = _xmasFind(patterns)
-		local _part = _target and _xmasPart(_target)
-		if _part then
-			_xmasTp(CFrame.new(_part.Position + Vector3.new(0, 3, 0)))
-			task.wait(0.35)
-			_xmasPrompt(_target)
-			if callGetGift then
-				_xmasCallGetGift()
+
+local _xmasStatus = nil
+local function _xmasSetStatus(msg)
+	pcall(function()
+		if _xmasStatus and _xmasStatus.SetDesc then
+			_xmasStatus:SetDesc(tostring(msg))
+		elseif _xmasStatus and _xmasStatus.SetTitle then
+			_xmasStatus:SetTitle(tostring(msg))
+		end
+	end)
+end
+
+-- Teddy-style stop flags/workers
+_G.__TeddyStopChristmasWorker = true
+_G.__TeddyStopPresentWorker = true
+_G.__TeddyStopFestiveGachaWorker = true
+
+local function stopChristmasWorker()
+	_G.__TeddyStopChristmasWorker = true
+	local _t = _xmasWorkers.refreshChristmasWorker
+	if _t then pcall(task.cancel, _t) end
+	_xmasWorkers.refreshChristmasWorker = nil
+end
+local function stopPresentWorker()
+	_G.__TeddyStopPresentWorker = true
+	local _t = _xmasWorkers.refreshPresentWorker
+	if _t then pcall(task.cancel, _t) end
+	_xmasWorkers.refreshPresentWorker = nil
+end
+local function stopFestiveGachaWorker()
+	_G.__TeddyStopFestiveGachaWorker = true
+	local _t = _xmasWorkers.refreshFestiveGacha
+	if _t then pcall(task.cancel, _t) end
+	_xmasWorkers.refreshFestiveGacha = nil
+end
+
+local function refreshChristmasWorker()
+	stopChristmasWorker()
+	if not (_G.AutoChristmasDeliveries or _G.AutoChristmasGiftHunt or _G.AutoRestockDeliveries) then
+		return
+	end
+	_G.__TeddyStopChristmasWorker = false
+	_xmasWorkers.refreshChristmasWorker = task.spawn(function()
+		local _handled = {}
+		while not _G.__TeddyStopChristmasWorker and (_G.AutoChristmasDeliveries or _G.AutoChristmasGiftHunt or _G.AutoRestockDeliveries) do
+			local _patterns = {}
+			-- Only target what the active toggle actually needs (avoid TP-spam to every present).
+			if _G.AutoChristmasDeliveries or _G.AutoRestockDeliveries then
+				table.insert(_patterns, "ChimneyArrive")
+				table.insert(_patterns, "Chimney")
 			end
-			if not promptOnly then
-				for _ = 1, 6 do
-					if not (_G[flagA] or _G[flagB]) then
-						break
+			if _G.AutoChristmasGiftHunt then
+				table.insert(_patterns, "GiantPresent")
+				table.insert(_patterns, "Gift")
+				table.insert(_patterns, "Present")
+			end
+			if #_patterns == 0 then
+				task.wait(0.5)
+			else
+				local _target = _xmasFind(_patterns)
+				local _part = _target and _xmasPart(_target)
+				if _part then
+					local _id = tostring(_target)
+					local _now = tick()
+					if _handled[_id] and (_now - _handled[_id]) < 6 then
+						task.wait(0.35)
+					else
+						_handled[_id] = _now
+						_xmasTp(CFrame.new(_part.Position + Vector3.new(0, 3, 0)))
+						task.wait(0.35)
+						_xmasPrompt(_target)
+						if _G.AutoChristmasGiftHunt or _G.AutoChristmasDeliveries then
+							_xmasCallGetGift()
+						end
+						if _G.AutoChristmasGiftHunt then
+							for _ = 1, 4 do
+								if _G.__TeddyStopChristmasWorker or not _G.AutoChristmasGiftHunt then break end
+								_xmasM1()
+								task.wait(0.15)
+							end
+						end
+						task.wait(0.4)
 					end
+				else
+					task.wait(1)
+				end
+			end
+			-- cleanup debounce map occasionally
+			if next(_handled) ~= nil then
+				local _now = tick()
+				for _k, _v in pairs(_handled) do
+					if (_now - _v) > 20 then _handled[_k] = nil end
+				end
+			end
+			task.wait(0.25)
+		end
+	end)
+end
+
+local function refreshPresentWorker()
+	stopPresentWorker()
+	if not _G.AutoCollectHourlyPresents then
+		return
+	end
+	_G.__TeddyStopPresentWorker = false
+	_xmasWorkers.refreshPresentWorker = task.spawn(function()
+		local _handled = {}
+		while not _G.__TeddyStopPresentWorker and _G.AutoCollectHourlyPresents do
+			-- rec 632 evidence: GiantPresent / PresentCountdown / _G.getGift
+			local _target = _xmasFind({ "PresentCountdown", "GiantPresent" })
+			local _part = _target and _xmasPart(_target)
+			if _part then
+				local _id = tostring(_target)
+				local _now = tick()
+				if _handled[_id] and (_now - _handled[_id]) < 8 then
+					task.wait(0.5)
+				else
+					_handled[_id] = _now
+					_xmasTp(CFrame.new(_part.Position + Vector3.new(0, 3, 0)))
+					task.wait(0.35)
+					_xmasPrompt(_target)
+					_xmasCallGetGift()
+					task.wait(0.6)
+				end
+			else
+				task.wait(1.5)
+			end
+			local _now = tick()
+			for _k, _v in pairs(_handled) do
+				if (_now - _v) > 30 then _handled[_k] = nil end
+			end
+			task.wait(0.3)
+		end
+	end)
+end
+
+local function refreshFestiveGachaWorker()
+	stopFestiveGachaWorker()
+	if not _G.AutoRandomWinterFruit then
+		return
+	end
+	_G.__TeddyStopFestiveGachaWorker = false
+	_xmasWorkers.refreshFestiveGacha = task.spawn(function()
+		while not _G.__TeddyStopFestiveGachaWorker and _G.AutoRandomWinterFruit do
+			local _target = _xmasFind({ "Winter", "Festive" })
+			local _part = _target and _xmasPart(_target)
+			if _part then
+				_xmasTp(CFrame.new(_part.Position + Vector3.new(0, 3, 0)))
+				task.wait(0.35)
+				_xmasPrompt(_target)
+			else
+				task.wait(1)
+			end
+			task.wait(0.2)
+		end
+	end)
+end
+
+local function refreshKrampusWorker()
+	local _t = _xmasWorkers.krampus
+	if _t then pcall(task.cancel, _t) end
+	_xmasWorkers.krampus = nil
+	if not _G.AutoFarmKrampus then
+		return
+	end
+	_xmasWorkers.krampus = task.spawn(function()
+		while _G.AutoFarmKrampus do
+			-- "Auto Summon & Kill Krampus" (rec 590). Summon remote not recovered.
+			local _target = _xmasFind({ "Krampus" })
+			local _part = _target and _xmasPart(_target)
+			if _part then
+				_xmasTp(CFrame.new(_part.Position + Vector3.new(0, 6, 0)))
+				task.wait(0.25)
+				_xmasPrompt(_target)
+				for _ = 1, 8 do
+					if not _G.AutoFarmKrampus then break end
 					_xmasM1()
 					task.wait(0.12)
 				end
+			else
+				task.wait(1)
 			end
-		else
-			task.wait(1)
+			task.wait(0.2)
 		end
-		task.wait(0.2)
-	end
+	end)
 end
-local function _xmasRefresh()
-	_xmasStopAll()
-	if _G.AutoChristmasDeliveries or _G.AutoChristmasGiftHunt then
-		-- Deliveries/Chimney + gift hunt (Teddy: Auto Deliver Gifts via Chimney, Auto Break Gifts & Kill Christmas Mobs)
-		_xmasWorkers.refreshChristmasWorker = task.spawn(_xmasPatternsWorker, "AutoChristmasDeliveries", "AutoChristmasGiftHunt", { "ChimneyArrive", "Chimney", "Present", "Gift", "GiantPresent" }, false, true)
-	end
-	if _G.AutoCollectHourlyPresents then
-		-- Present Event (Teddy: GiantPresent / PresentCountdown / getGift)
-		_xmasWorkers.refreshPresentWorker = task.spawn(_xmasPatternsWorker, "AutoCollectHourlyPresents", "", { "PresentCountdown", "GiantPresent", "Present" }, true, true)
-	end
-	if _G.AutoFarmKrampus then
-		-- Auto Summon & Kill Krampus: find/fight existing Krampus (summon remote not recovered)
-		_xmasWorkers.krampus = task.spawn(_xmasPatternsWorker, "AutoFarmKrampus", "", { "Krampus" }, false, false)
-	end
-	if _G.AutoRandomWinterFruit then
-		_xmasWorkers.festiveGacha = task.spawn(_xmasPatternsWorker, "AutoRandomWinterFruit", "", { "Winter", "Festive" }, true, false)
-	end
-	if _G.AutoRestockDeliveries then
-		_xmasWorkers.restock = task.spawn(_xmasPatternsWorker, "AutoRestockDeliveries", "", { "ChimneyArrive", "Chimney", "Present", "Gift" }, true, false)
-	end
+
+-- master refresh (mirrors Teddy refresh dispatcher shape: rec 470)
+local function _xmasMasterRefresh()
+	refreshChristmasWorker()
+	refreshPresentWorker()
+	refreshFestiveGachaWorker()
+	refreshKrampusWorker()
 end
-Hub.TabChristmasEvent:AddSection("🎄 Christmas")
+
+Hub.TabChristmasEvent:AddSection("🎄 Christmas Event")
+_xmasStatus = Hub.TabChristmasEvent:AddParagraph("Status", "Idle")
+_xmasSetStatus("Idle - bật toggle để chạy")
+
+Hub.TabChristmasEvent:AddSection("Toggles")
 Hub.TabChristmasEvent:AddToggle({
 	Name = "Auto Christmas Deliveries",
 	Default = false,
@@ -41662,7 +41811,8 @@ Hub.TabChristmasEvent:AddToggle({
 	Callback = function(v1)
 		_G.AutoChristmasDeliveries = v1
 		getgenv().AutoChristmasDeliveries = v1
-		_xmasRefresh()
+		_xmasSetStatus(v1 and "Deliveries: đang chạy..." or "Deliveries: đã tắt")
+		refreshChristmasWorker()
 	end,
 })
 Hub.TabChristmasEvent:AddToggle({
@@ -41672,7 +41822,8 @@ Hub.TabChristmasEvent:AddToggle({
 	Callback = function(v1)
 		_G.AutoChristmasGiftHunt = v1
 		getgenv().AutoChristmasGiftHunt = v1
-		_xmasRefresh()
+		_xmasSetStatus(v1 and "Gift Hunt: đang chạy..." or "Gift Hunt: đã tắt")
+		refreshChristmasWorker()
 	end,
 })
 Hub.TabChristmasEvent:AddToggle({
@@ -41682,7 +41833,8 @@ Hub.TabChristmasEvent:AddToggle({
 	Callback = function(v1)
 		_G.AutoCollectHourlyPresents = v1
 		getgenv().AutoCollectHourlyPresents = v1
-		_xmasRefresh()
+		_xmasSetStatus(v1 and "Hourly Presents: đang chạy..." or "Hourly Presents: đã tắt")
+		refreshPresentWorker()
 	end,
 })
 Hub.TabChristmasEvent:AddToggle({
@@ -41692,7 +41844,8 @@ Hub.TabChristmasEvent:AddToggle({
 	Callback = function(v1)
 		_G.AutoFarmKrampus = v1
 		getgenv().AutoFarmKrampus = v1
-		_xmasRefresh()
+		_xmasSetStatus(v1 and "Krampus: đang chạy..." or "Krampus: đã tắt")
+		refreshKrampusWorker()
 	end,
 })
 Hub.TabChristmasEvent:AddToggle({
@@ -41702,7 +41855,8 @@ Hub.TabChristmasEvent:AddToggle({
 	Callback = function(v1)
 		_G.AutoRandomWinterFruit = v1
 		getgenv().AutoRandomWinterFruit = v1
-		_xmasRefresh()
+		_xmasSetStatus(v1 and "Winter Fruit: đang chạy..." or "Winter Fruit: đã tắt")
+		refreshFestiveGachaWorker()
 	end,
 })
 Hub.TabChristmasEvent:AddToggle({
@@ -41712,10 +41866,10 @@ Hub.TabChristmasEvent:AddToggle({
 	Callback = function(v1)
 		_G.AutoRestockDeliveries = v1
 		getgenv().AutoRestockDeliveries = v1
-		_xmasRefresh()
+		_xmasSetStatus(v1 and "Restock: đang chạy..." or "Restock: đã tắt")
+		refreshChristmasWorker()
 	end,
 })
-Hub.TabChristmasEvent:AddParagraph("Christmas", "🎄 Auto Christmas Deliveries\n🎄 Auto Christmas Gift Hunt\n🎄 Auto Collect Hourly Presents\n🎄 Auto Farm Krampus\n🎄 Auto Random Winter Fruit\n🎄 Auto Restock Deliveries\n🎄 Auto Break Gifts & Kill Christmas Mobs\n🎄 Auto Summon & Kill Krampus\n🎄 Auto Deliver Gifts via Chimney")
 if World3 then
 	_S[2] = Hub.Window:MakeTab({ Title = "Draco/Prehistoric", Icon = "bone" })
 	_S[2]:AddSection("Dojo Trainer")
