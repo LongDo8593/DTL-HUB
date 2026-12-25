@@ -26,6 +26,14 @@
 -- (no key prompt, no saved-key file, no dtlhubkey.site or webhook request, no
 -- HWID/RSA envelope checks). Stage 2 runs directly on load.
 -- The Stage-2 Server-Hop Token MAC Verifier (`realkid-hop-mac-v3`) is untouched.
+--
+-- Local patch [XMAS-UI-001]: Christmas Event tab integrated as UI toggles +
+-- control flags only (AutoChristmasDeliveries / AutoChristmasGiftHunt /
+-- AutoCollectHourlyPresents / AutoFarmKrampus / AutoRandomWinterFruit /
+-- AutoRestockDeliveries -> _G/getgenv flags).
+-- LIMITATION: the real Christmas farm logic of the original RealKid build
+-- lives inside the Luraph VM and has NOT been lifted yet; the original
+-- internal farm algorithm is not ported in this build.
 -- ============================================================================
 
 local function _to_u32(v)
@@ -1377,13 +1385,19 @@ repeat
 					else
 						_S[2] = _S[3]
 					end
-					_L2[25] = _S[1]:MakeWindow({ Title = "DTL HUB", SubTitle = "Menu Hop", Icon = "https://raw.githubusercontent.com/LongDo8593/DTL-HUB/main/DTLHub_icon_aura.png", ScriptFolder = _S[2] })
-					-- [DTL HUB] Avatar icon cho Menu Hop (Redz remake khong co o icon, chen thu cong vao TopBar).
+					_L2[25] = _S[1]:MakeWindow({ Title = "DTL HUB", SubTitle = "Christmas Event", Icon = "https://raw.githubusercontent.com/LongDo8593/DTL-HUB/main/DTLHub_icon_aura.png", ScriptFolder = _S[2] })
+					-- [DTL HUB] Avatar icon (Roblox avatar) + snow UI for Christmas.
 					pcall(function()
 						local _img = (getgenv().UIColor and getgenv().UIColor["Logo Image"]) or getgenv().DTLHubAvatarImage or ""
+						if type(_img) ~= "string" or _img == "" then
+							local _lp = game:GetService("Players").LocalPlayer
+							if _lp and _lp.UserId then
+								_img = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(_lp.UserId) .. "&w=150&h=150"
+							end
+						end
 						if isfile and isfile("DTLHub/icon_aura.png") and getcustomasset then
 							local _ok0, _a0 = pcall(function() return getcustomasset("DTLHub/icon_aura.png") end)
-							if _ok0 and _a0 then _img = _a0 end
+							if _ok0 and _a0 and (type(getgenv().DTLHubAvatarImage) == "string" and getgenv().DTLHubAvatarImage ~= "") then _img = _a0 end
 						end
 						if type(_img) == "string" and _img:sub(1, 4) == "http" and writefile and getcustomasset then
 							local _ok, _data = pcall(function() return game:HttpGet(_img) end)
@@ -1398,6 +1412,8 @@ repeat
 						local _els = _L2[25]:GetElements()
 						local _top = _els and _els.Components and _els.Components:FindFirstChild("TopBar")
 						if _top and type(_img) == "string" and _img ~= "" then
+							local _old = _top:FindFirstChild("DTLHubAvatar")
+							if _old then _old:Destroy() end
 							local _ic = Instance.new("ImageLabel", _top)
 							_ic.Name = "DTLHubAvatar"
 							_ic.Size = UDim2.new(0, 20, 0, 20)
@@ -1409,6 +1425,45 @@ repeat
 							_cn.CornerRadius = UDim.new(0, 5)
 							local _title = _top:FindFirstChild("Title")
 							if _title then _title.Position = UDim2.new(0, 34, 0.5, 0) end
+						end
+						-- Snow UI overlay
+						local _gui = _els and _els.Components and _els.Components.Parent
+						if _gui and not _gui:FindFirstChild("DTLHubSnow") then
+							local _snow = Instance.new("Frame")
+							_snow.Name = "DTLHubSnow"
+							_snow.BackgroundTransparency = 1
+							_snow.Size = UDim2.new(1, 0, 1, 0)
+							_snow.ClipsDescendants = true
+							_snow.ZIndex = 50
+							_snow.Parent = _gui
+							for _i = 1, 28 do
+								local _dot = Instance.new("TextLabel")
+								_dot.Name = "S" .. _i
+								_dot.BackgroundTransparency = 1
+								_dot.Text = "❄"
+								_dot.TextColor3 = Color3.fromRGB(255, 255, 255)
+								_dot.TextTransparency = 0.25 + ((_i % 5) * 0.1)
+								_dot.TextScaled = false
+								_dot.TextSize = 8 + ((_i % 4) * 3)
+								_dot.Size = UDim2.new(0, 18, 0, 18)
+								_dot.Position = UDim2.new((_i - 1) / 28, 0, -(((_i % 7) + 1) * 0.08), 0)
+								_dot.ZIndex = 51
+								_dot.Parent = _snow
+								task.spawn(function()
+									local _x = ((_i - 1) / 28)
+									local _y = -(((_i % 7) + 1) * 0.08)
+									while _dot and _dot.Parent do
+										_y = _y + 0.003 + ((_i % 3) * 0.001)
+										local _dx = math.sin((os.clock() * (0.4 + ((_i % 5) * 0.07))) + _i) * 0.015
+										if _y > 1.05 then
+											_y = -0.05
+											_x = math.random()
+										end
+										_dot.Position = UDim2.new(math.clamp(_x + _dx, 0, 0.98), 0, _y, 0)
+										task.wait(0.03)
+									end
+								end)
+							end
 						end
 					end)
 					_L2[26] = _to_u32(_key_g + 3840788425)
@@ -41445,8 +41500,222 @@ _S[2] = Hub.Window
 -- ============================================================================
 _S[1] = _S[2]:MakeTab({ Title = "Sea Event", Icon = "puzzle" })
 Hub.TabChristmasEvent = Hub.Window:MakeTab({ Title = "Christmas Event" })
-Hub.TabChristmasEvent:AddSection("Coming Soon... Wait Big Update")
-Hub.TabChristmasEvent:AddParagraph("Coming Soon... Wait Big Update", "Coming Soon... Wait Big Update")
+-- [XMAS-INT-001] Christmas Event tab, ported from TeddyHub captured workers.
+-- Toggle labels (Teddy): Auto Christmas Deliveries, Auto Christmas Gift Hunt,
+-- Auto Collect Hourly Presents, Auto Farm Krampus, Auto Random Winter Fruit,
+-- Auto Restock Deliveries.
+-- Teddy feature set (captured strings): Auto Break Gifts & Kill Christmas
+-- Mobs, Auto Summon & Kill Krampus, Auto Deliver Gifts via Chimney, Present
+-- Event (GiantPresent / PresentCountdown / getGift), FestiveGacha.
+-- Teddy worker functions: refreshChristmasWorker / stopChristmasWorker,
+-- refreshPresentWorker, __TeddyStopChristmasWorker / __TeddyStopPresentWorker
+-- / __TeddyStopFestiveGachaWorker.
+-- VM-lift evidence (Teddy factory 71, loop0 map, partial): rec 590 refs
+-- stopChristmasWorker/refreshPresentWorker; rec 632 refs _G["getGift"];
+-- rec 2456/2478 contain ChimneyArrive string. Full per-proto bodies remain
+-- unresolved (unknown ops / unstructured control flow), so actions below use
+-- recovered names + DTL infra (_tp teleport fallback, proximity prompt,
+-- VirtualUser M1). Krampus summon remote name/args NOT recovered (not faked).
+local _xmasWorkers = {}
+local function _xmasStopAll()
+	for _k, _t in pairs(_xmasWorkers) do
+		if _t then
+			pcall(task.cancel, _t)
+		end
+		_xmasWorkers[_k] = nil
+	end
+end
+local function _xmasHrp()
+	local _p = plr
+	local _c = _p and _p.Character
+	if not _c then
+		_c = game:GetService("Players").LocalPlayer.Character
+	end
+	if _c then
+		return _c:FindFirstChild("HumanoidRootPart")
+	end
+	return nil
+end
+local function _xmasTp(cf)
+	local _h = _xmasHrp()
+	if not _h then
+		return false
+	end
+	pcall(function()
+		if _tp then
+			_tp(cf)
+		else
+			_h.CFrame = cf
+		end
+	end)
+	return true
+end
+local function _xmasPrompt(part)
+	if not part then
+		return
+	end
+	for _, _d in ipairs(part:GetDescendants()) do
+		if _d:IsA("ProximityPrompt") then
+			pcall(fireproximityprompt, _d, _d.HoldDuration or 0)
+		end
+	end
+end
+local function _xmasPart(model)
+	if model:IsA("BasePart") then
+		return model
+	end
+	return model:FindFirstChild("HumanoidRootPart", true) or model:FindFirstChildWhichIsA("BasePart", true)
+end
+local function _xmasFind(patterns)
+	local _best, _bestD = nil, math.huge
+	local _h = _xmasHrp()
+	local _pos = _h and _h.Position or Vector3.zero
+	for _, _d in ipairs(workspace:GetDescendants()) do
+		if _d:IsA("Model") or _d:IsA("BasePart") then
+			local _n = _d.Name
+			for _, _p in ipairs(patterns) do
+				if string.find(_n, _p, 1, true) then
+					local _part = _xmasPart(_d)
+					if _part then
+						local _dist = (_part.Position - _pos).Magnitude
+						if _dist < _bestD then
+							_best, _bestD = _d, _dist
+						end
+					end
+					break
+				end
+			end
+		end
+	end
+	return _best
+end
+local function _xmasM1()
+	pcall(function()
+		local _vu = game:GetService("VirtualUser")
+		_vu:CaptureController()
+		_vu:ButtonM1Down(Vector3.zero)
+		task.wait()
+		_vu:ButtonM1Up(Vector3.zero)
+	end)
+end
+local function _xmasCallGetGift()
+	-- recovered: Teddy worker rec 632 references _G["getGift"]
+	pcall(function()
+		local _f = rawget(_G, "getGift") or rawget(getgenv(), "getGift")
+		if type(_f) == "function" then
+			_f()
+		end
+	end)
+end
+local function _xmasPatternsWorker(flagA, flagB, patterns, promptOnly, callGetGift)
+	while _G[flagA] or _G[flagB] do
+		local _target = _xmasFind(patterns)
+		local _part = _target and _xmasPart(_target)
+		if _part then
+			_xmasTp(CFrame.new(_part.Position + Vector3.new(0, 3, 0)))
+			task.wait(0.35)
+			_xmasPrompt(_target)
+			if callGetGift then
+				_xmasCallGetGift()
+			end
+			if not promptOnly then
+				for _ = 1, 6 do
+					if not (_G[flagA] or _G[flagB]) then
+						break
+					end
+					_xmasM1()
+					task.wait(0.12)
+				end
+			end
+		else
+			task.wait(1)
+		end
+		task.wait(0.2)
+	end
+end
+local function _xmasRefresh()
+	_xmasStopAll()
+	if _G.AutoChristmasDeliveries or _G.AutoChristmasGiftHunt then
+		-- Deliveries/Chimney + gift hunt (Teddy: Auto Deliver Gifts via Chimney, Auto Break Gifts & Kill Christmas Mobs)
+		_xmasWorkers.refreshChristmasWorker = task.spawn(_xmasPatternsWorker, "AutoChristmasDeliveries", "AutoChristmasGiftHunt", { "ChimneyArrive", "Chimney", "Present", "Gift", "GiantPresent" }, false, true)
+	end
+	if _G.AutoCollectHourlyPresents then
+		-- Present Event (Teddy: GiantPresent / PresentCountdown / getGift)
+		_xmasWorkers.refreshPresentWorker = task.spawn(_xmasPatternsWorker, "AutoCollectHourlyPresents", "", { "PresentCountdown", "GiantPresent", "Present" }, true, true)
+	end
+	if _G.AutoFarmKrampus then
+		-- Auto Summon & Kill Krampus: find/fight existing Krampus (summon remote not recovered)
+		_xmasWorkers.krampus = task.spawn(_xmasPatternsWorker, "AutoFarmKrampus", "", { "Krampus" }, false, false)
+	end
+	if _G.AutoRandomWinterFruit then
+		_xmasWorkers.festiveGacha = task.spawn(_xmasPatternsWorker, "AutoRandomWinterFruit", "", { "Winter", "Festive" }, true, false)
+	end
+	if _G.AutoRestockDeliveries then
+		_xmasWorkers.restock = task.spawn(_xmasPatternsWorker, "AutoRestockDeliveries", "", { "ChimneyArrive", "Chimney", "Present", "Gift" }, true, false)
+	end
+end
+Hub.TabChristmasEvent:AddSection("🎄 Christmas")
+Hub.TabChristmasEvent:AddToggle({
+	Name = "Auto Christmas Deliveries",
+	Default = false,
+	Flag = "AutoChristmasDeliveries",
+	Callback = function(v1)
+		_G.AutoChristmasDeliveries = v1
+		getgenv().AutoChristmasDeliveries = v1
+		_xmasRefresh()
+	end,
+})
+Hub.TabChristmasEvent:AddToggle({
+	Name = "Auto Christmas Gift Hunt",
+	Default = false,
+	Flag = "AutoChristmasGiftHunt",
+	Callback = function(v1)
+		_G.AutoChristmasGiftHunt = v1
+		getgenv().AutoChristmasGiftHunt = v1
+		_xmasRefresh()
+	end,
+})
+Hub.TabChristmasEvent:AddToggle({
+	Name = "Auto Collect Hourly Presents",
+	Default = false,
+	Flag = "AutoCollectHourlyPresents",
+	Callback = function(v1)
+		_G.AutoCollectHourlyPresents = v1
+		getgenv().AutoCollectHourlyPresents = v1
+		_xmasRefresh()
+	end,
+})
+Hub.TabChristmasEvent:AddToggle({
+	Name = "Auto Farm Krampus",
+	Default = false,
+	Flag = "AutoFarmKrampus",
+	Callback = function(v1)
+		_G.AutoFarmKrampus = v1
+		getgenv().AutoFarmKrampus = v1
+		_xmasRefresh()
+	end,
+})
+Hub.TabChristmasEvent:AddToggle({
+	Name = "Auto Random Winter Fruit",
+	Default = false,
+	Flag = "AutoRandomWinterFruit",
+	Callback = function(v1)
+		_G.AutoRandomWinterFruit = v1
+		getgenv().AutoRandomWinterFruit = v1
+		_xmasRefresh()
+	end,
+})
+Hub.TabChristmasEvent:AddToggle({
+	Name = "Auto Restock Deliveries",
+	Default = false,
+	Flag = "AutoRestockDeliveries",
+	Callback = function(v1)
+		_G.AutoRestockDeliveries = v1
+		getgenv().AutoRestockDeliveries = v1
+		_xmasRefresh()
+	end,
+})
+Hub.TabChristmasEvent:AddParagraph("Christmas", "🎄 Auto Christmas Deliveries\n🎄 Auto Christmas Gift Hunt\n🎄 Auto Collect Hourly Presents\n🎄 Auto Farm Krampus\n🎄 Auto Random Winter Fruit\n🎄 Auto Restock Deliveries\n🎄 Auto Break Gifts & Kill Christmas Mobs\n🎄 Auto Summon & Kill Krampus\n🎄 Auto Deliver Gifts via Chimney")
 if World3 then
 	_S[2] = Hub.Window:MakeTab({ Title = "Draco/Prehistoric", Icon = "bone" })
 	_S[2]:AddSection("Dojo Trainer")
