@@ -558,6 +558,60 @@ function Library:CreateWindow(Setting)
 
 	maingui.Name = "maingui"
 	maingui.Parent = Main
+
+	-- Christmas snow effect clipped strictly inside the menu frame
+	local SnowContainer = Instance.new("Frame")
+	SnowContainer.Name = "ChristmasSnow"
+	SnowContainer.Parent = Main
+	SnowContainer.BackgroundTransparency = 1
+	SnowContainer.Size = UDim2.new(1, 0, 1, 0)
+	SnowContainer.Position = UDim2.new(0, 0, 0, 0)
+	SnowContainer.ClipsDescendants = true
+	SnowContainer.ZIndex = 999
+
+	local snowFlakes = {}
+	for i = 1, 32 do
+		local flake = Instance.new("Frame")
+		local sz = math.random(3, 6)
+		flake.Name = "Snow_" .. i
+		flake.Parent = SnowContainer
+		flake.BackgroundColor3 = Color3.fromRGB(250, 252, 255)
+		flake.BackgroundTransparency = math.random(10, 35) / 100
+		flake.BorderSizePixel = 0
+		flake.Size = UDim2.fromOffset(sz, sz)
+		flake.ZIndex = 999
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(1, 0)
+		corner.Parent = flake
+		snowFlakes[i] = {
+			obj = flake,
+			x = math.random(),
+			y = math.random(),
+			speed = (math.random(12, 26) / 100),
+			drift = (math.random(-8, 8) / 100),
+		}
+		flake.Position = UDim2.fromScale(snowFlakes[i].x, snowFlakes[i].y)
+	end
+
+	local snowConn
+	snowConn = game:GetService("RunService").RenderStepped:Connect(function(dt)
+		if not SnowContainer.Parent then
+			if snowConn then snowConn:Disconnect() end
+			return
+		end
+		if not Main.Visible then return end
+		for i = 1, #snowFlakes do
+			local f = snowFlakes[i]
+			f.y = f.y + f.speed * dt
+			f.x = f.x + f.drift * dt
+			if f.y > 1.03 then
+				f.y = -0.03
+				f.x = math.random()
+			end
+			if f.x < 0 then f.x = 1 elseif f.x > 1 then f.x = 0 end
+			f.obj.Position = UDim2.fromScale(f.x, f.y)
+		end
+	end)
 	maingui.AnchorPoint = Vector2.new(0.5, 0.5)
 	maingui.BackgroundColor3 = Color3.fromRGB(236, 237, 243)
 	maingui.BackgroundTransparency = 1.000
